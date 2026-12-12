@@ -80,7 +80,9 @@
   #ifdef WLED_ENABLE_WPA_ENTERPRISE
     #include "wpa2_enterprise.h"
   #endif
+  #ifndef WLED_DISABLE_MDNS
   #include <ESP8266mDNS.h>
+  #endif
   #include <ESPAsyncTCP.h>
   #include <LittleFS.h>
   extern "C"
@@ -98,7 +100,9 @@
   #include <WiFi.h>
   #include <ETH.h>
   #include "esp_wifi.h"
+  #ifndef WLED_DISABLE_MDNS
   #include <ESPmDNS.h>
+  #endif
   #include <AsyncTCP.h>
   #if LOROL_LITTLEFS
     #ifndef CONFIG_LITTLEFS_FOR_IDF_3_2
@@ -355,7 +359,7 @@ typedef class WiFiOptions {
   #ifdef ARDUINO_ARCH_ESP32
 WLED_GLOBAL wifi_options_t wifiOpt _INIT_N(({0, 1, false, AP_BEHAVIOR_BOOT_NO_CONN, true, false}));
   #else
-WLED_GLOBAL wifi_options_t wifiOpt _INIT_N(({0, 1, false, AP_BEHAVIOR_BOOT_NO_CONN, false, false}));
+WLED_GLOBAL wifi_options_t wifiOpt _INIT_N(({0, 1, false, AP_BEHAVIOR_BOOT_NO_CONN, true, false}));
   #endif
 #define selectedWiFi wifiOpt.selectedWiFi
 #define apChannel    wifiOpt.apChannel
@@ -371,7 +375,7 @@ WLED_GLOBAL byte apBehavior      _INIT(AP_BEHAVIOR_BOOT_NO_CONN); // access poin
   #ifdef ARDUINO_ARCH_ESP32
 WLED_GLOBAL bool noWifiSleep _INIT(true);                         // disabling modem sleep modes will increase heat output and power usage, but may help with connection issues
   #else
-WLED_GLOBAL bool noWifiSleep _INIT(false);
+WLED_GLOBAL bool noWifiSleep _INIT(true);
   #endif
 WLED_GLOBAL bool force802_3g _INIT(false);
 #endif // WLED_SAVE_RAM

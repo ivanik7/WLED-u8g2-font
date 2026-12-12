@@ -372,7 +372,11 @@ extern byte realtimeMode;           // used in getMappedPixelIndex()
 #define FX_MODE_PARTICLEGALAXY         217
 #define FX_MODE_COLORCLOUDS            218
 #define FX_MODE_SLOW_TRANSITION        219
-#define MODE_COUNT                     220
+#define FX_MODE_LIVING_TREE            220
+#define FX_MODE_WINTER_FOREST          221
+#define FX_MODE_FROST_WINDOW           222
+#define FX_MODE_CHRISTMAS_BAUBLE       223
+#define MODE_COUNT                     224
 
 
 #define TRANSITION_FADE            0x00  // universal
@@ -457,6 +461,11 @@ class Segment {
       bool    check3  : 1;        // checkmark 3
     };
     uint8_t   blendMode;          // segment blending modes: top, bottom, add, subtract, difference, average, multiply, divide, lighten, darken, screen, overlay, hardlight, softlight, dodge, burn, stencil
+    #ifndef WLED_DISABLE_2D
+    uint16_t textAppearance = 0;
+    uint32_t textBgStart = 0x12356b;
+    uint32_t textBgEnd = 0x642eac;
+    #endif
     char     *name;               // segment name
 
     // runtime data

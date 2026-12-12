@@ -14,6 +14,33 @@
 
 extern "C" void usePWMFixedNMI();
 
+#ifdef ESP8266
+extern "C" {
+  #include <ping.h>
+}
+
+// Non-blocking ESP8266 Wi-Fi & Gateway Watchdog (zero heap allocation)
+static struct ping_option wdPingOpt;
+static volatile bool wdPingInFlight = false;
+static volatile bool wdPingGotReply = false;
+static volatile bool wdPingEverOk = false;
+
+static void wdPingRecvCb(void* arg, void* pdata) {
+  (void)arg;
+  struct ping_resp* resp = reinterpret_cast<struct ping_resp*>(pdata);
+  if (resp && resp->ping_err == 0) {
+    wdPingGotReply = true;
+    wdPingEverOk = true;
+  }
+}
+
+static void wdPingSentCb(void* arg, void* pdata) {
+  (void)arg;
+  (void)pdata;
+  wdPingInFlight = false;
+}
+#endif
+
 /*
  * Main WLED class implementation. Mostly initialization and connection logic
  */
@@ -141,7 +168,7 @@ void WLED::loop()
   #endif
 
   yield();
-#ifdef ESP8266
+#if defined(ESP8266) && !defined(WLED_DISABLE_MDNS)
   MDNS.update();
 #endif
 
@@ -205,6 +232,12 @@ void WLED::loop()
         new(&strip) WS2812FX(); // re-create strip object, respecting current memory limits
         if (!Update.isRunning()) forceReconnect = true; // in case wifi is broken, make sure UI comes back, set disableForceReconnect = true to avert
         errorFlag = ERR_NORAM; // alert UI  TODO: make this a distinct error: strip reset
+        break;
+      case 90: // 90 consecutive seconds of critically low heap -> clean reboot
+        if (!Update.isRunning()) {
+          DEBUG_PRINTLN(F("Heap critically low for 90s, rebooting."));
+          doReboot = true;
+        }
         break;
       default:
         break;
@@ -700,6 +733,11 @@ void WLED::initConnection()
   WiFi.disconnect(true); // close old connections
   delay(5);              // wait for hardware to be ready
 #ifdef ESP8266
+  if (!apActive) {
+    WiFi.mode(WIFI_OFF); // full RF/STA driver reset on ESP8266 reconnect
+    delay(20);
+  }
+  WiFi.setAutoReconnect(true);
   WiFi.setPhyMode(force802_3g ? WIFI_PHY_MODE_11G : WIFI_PHY_MODE_11N);
 #endif
 
@@ -798,8 +836,8 @@ void WLED::initConnection()
     WiFi.setTxPower(wifi_power_t(txPower));
     WiFi.setSleep(!noWifiSleep);
 #else // ESP8266 accepts a hostname set after WiFi interface initialization
-    DEBUG_PRINT(F("WiFi sleep ")); DEBUG_PRINTLN(noWifiSleep ? F("disabled."):F("enabled."));
-    wifi_set_sleep_type((noWifiSleep) ? NONE_SLEEP_T : MODEM_SLEEP_T);
+    DEBUG_PRINTLN(F("WiFi sleep disabled (ESP8266 stability fix)."));
+    wifi_set_sleep_type(NONE_SLEEP_T);
     WiFi.hostname(hostname);
 #endif
   }
@@ -848,6 +886,7 @@ void WLED::initInterfaces()
 #endif
 
   // Set up mDNS responder:
+#ifndef WLED_DISABLE_MDNS
   if (strlen(cmDNS) > 0) {
     // "end" must be called before "begin" is called a 2nd time
     // see https://github.com/esp8266/Arduino/issues/7213
@@ -859,6 +898,7 @@ void WLED::initInterfaces()
     MDNS.addService("wled", "tcp", 80);
     MDNS.addServiceTxt("wled", "tcp", "mac", escapedMac.c_str());
   }
+#endif
   server.begin();
 
   if (udpPort > 0 && udpPort != ntpLocalPort) {
@@ -882,6 +922,11 @@ void WLED::handleConnection()
 {
   static bool scanDone = true;
   static byte stacO = 0;
+#ifdef ESP8266
+  static unsigned long wifiLostSince = 0;
+  static unsigned long lastGwPingMs = 0;
+  static uint8_t gwPingMisses = 0;
+#endif
   const unsigned long now = millis();
   #ifdef WLED_DEBUG
   const unsigned long nowS = now/1000;
@@ -965,7 +1010,26 @@ void WLED::handleConnection()
         DEBUG_PRINTF_P(PSTR("Temporary AP disabled (@ %lus).\n"), nowS);
       }
     }
+#ifdef ESP8266
+    if (wifiConfigured && !Update.isRunning()) {
+      if (stac > 0) {
+        wifiLostSince = now; // do not reboot while a client is configuring via AP
+      } else {
+        if (wifiLostSince == 0) wifiLostSince = now;
+        const unsigned long maxOfflineMs = wasConnected ? 180000UL : 300000UL;
+        if (now - wifiLostSince >= maxOfflineMs) {
+          DEBUG_PRINTLN(F("WiFi watchdog: sustained disconnect, rebooting."));
+          doReboot = true;
+          return;
+        }
+      }
+    }
+#endif
   } else if (!interfacesInited) { //newly connected
+#ifdef ESP8266
+    wifiLostSince = 0;
+    lastGwPingMs = (now > 45000UL) ? (now - 45000UL) : 0; // first gateway ping ~15s after connect
+#endif
     DEBUG_PRINTLN();
     DEBUG_PRINT(F("Connected! IP address: "));
     DEBUG_PRINTLN(Network.localIP());
@@ -990,6 +1054,42 @@ void WLED::handleConnection()
       DEBUG_PRINTLN(F("Access point disabled (connected)."));
     }
   }
+#ifdef ESP8266
+  else { // connected and interfacesInited: gateway reachability watchdog (zombie-WiFi guard)
+    wifiLostSince = 0;
+    if (wifiConfigured && !apActive && !Update.isRunning() && (now - lastGwPingMs >= 60000UL)) {
+      lastGwPingMs = now;
+      if (wdPingGotReply) {
+        gwPingMisses = 0;
+        wdPingInFlight = false;
+      } else if (wdPingEverOk) {
+        if (++gwPingMisses == 2) {
+          DEBUG_PRINTLN(F("WiFi watchdog: gateway unreachable (2m), forcing reconnect."));
+          forceReconnect = true;
+          return;
+        } else if (gwPingMisses >= 4) {
+          DEBUG_PRINTLN(F("WiFi watchdog: gateway unreachable (4m), rebooting."));
+          doReboot = true;
+          return;
+        }
+      }
+      IPAddress gw = WiFi.gatewayIP();
+      if (!wdPingInFlight && gw[0] != 0) {
+        wdPingGotReply = false;
+        wdPingInFlight = true;
+        memset(&wdPingOpt, 0, sizeof(wdPingOpt));
+        wdPingOpt.count = 1;
+        wdPingOpt.coarse_time = 1;
+        wdPingOpt.ip = (uint32_t)gw;
+        wdPingOpt.recv_function = wdPingRecvCb;
+        wdPingOpt.sent_function = wdPingSentCb;
+        if (!ping_start(&wdPingOpt)) {
+          wdPingInFlight = false;
+        }
+      }
+    }
+  }
+#endif
 }
 
 // If status LED pin is allocated for other uses, does nothing

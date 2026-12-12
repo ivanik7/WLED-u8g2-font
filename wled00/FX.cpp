@@ -12,6 +12,7 @@
 
 #include "wled.h"
 #include "FX.h"
+#include "text_appearance.h"
 #include "fontmanager.h"
 #include "fcn_declare.h"
 #include "colors.h"
@@ -2966,11 +2967,17 @@ typedef struct Ball {
 */
 void mode_bouncing_balls(void) {
   if (SEGLEN <= 1) FX_FALLBACK_STATIC;
-  //allocate segment data
+  // Allocate only the active balls, not 16 balls for every virtual column.
   const unsigned strips = SEGMENT.nrOfVStrips(); // adapt for 2D
-  const size_t maxNumBalls = 16;
-  unsigned dataSize = sizeof(ball) * maxNumBalls;
-  if (!SEGENV.allocateData(dataSize * strips)) FX_FALLBACK_STATIC; //allocation failed
+  const unsigned numBalls = (unsigned(SEGMENT.intensity) * 15) / 255 + 1;
+  const bool layoutChanged = SEGENV.aux0 != numBalls || SEGENV.aux1 != strips;
+  const bool initialize = SEGENV.call == 0 || layoutChanged;
+  // A changed stride invalidates every column; also release excess allocation
+  // when the user reduces the number of balls.
+  if (layoutChanged) SEGENV.deallocateData();
+  if (!SEGENV.allocateData(sizeof(ball) * numBalls * strips)) FX_FALLBACK_STATIC;
+  SEGENV.aux0 = numBalls;
+  SEGENV.aux1 = strips;
 
   Ball* balls = reinterpret_cast<Ball*>(SEGENV.data);
 
@@ -2980,16 +2987,16 @@ void mode_bouncing_balls(void) {
   // requires virtual strip # to be embedded into upper 16 bits of index in setPixelColor()
   // the following functions will not work on virtual strips: fill(), fade_out(), fadeToBlack(), blur()
   struct virtualStrip {
-    static void runStrip(size_t stripNr, Ball* balls) {
-      // number of balls based on intensity setting to max of 7 (cycles colors)
-      // non-chosen color is a random color
-      unsigned numBalls = (SEGMENT.intensity * (maxNumBalls - 1)) / 255 + 1; // minimum 1 ball
+    static void runStrip(size_t stripNr, Ball* balls, unsigned numBalls, bool initialize) {
       const float gravity = -9.81f; // standard value of gravity
       const bool hasCol2 = SEGCOLOR(2);
       const unsigned long time = strip.now;
 
-      if (SEGENV.call == 0) {
-        for (size_t i = 0; i < maxNumBalls; i++) balls[i].lastBounceTime = time;
+      if (initialize) {
+        for (size_t i = 0; i < numBalls; i++) {
+          balls[i].lastBounceTime = time;
+          balls[i].impactVelocity = balls[i].height = 0.0f;
+        }
       }
 
       for (size_t i = 0; i < numBalls; i++) {
@@ -3031,7 +3038,7 @@ void mode_bouncing_balls(void) {
   };
 
   for (unsigned stripNr=0; stripNr<strips; stripNr++)
-    virtualStrip::runStrip(stripNr, &balls[stripNr * maxNumBalls]);
+    virtualStrip::runStrip(stripNr, &balls[stripNr * numBalls], numBalls, initialize);
 }
 static const char _data_FX_MODE_BOUNCINGBALLS[] PROGMEM = "Bouncing Balls@Gravity,# of balls,,,,,Overlay;!,!,!;!;1;m12=1"; //bar
 
@@ -6379,6 +6386,24 @@ static const char _data_FX_MODE_2DBLOBS[] PROGMEM = "Blobs@!,# blobs,Blur,Trail;
 ////////////////////////////
 //     2D Scrolling text  //
 ////////////////////////////
+static uint8_t selectTextFont(const char* text, int rows, bool useCustomFont, uint8_t legacyFont, uint8_t choice) {
+  if (useCustomFont) return legacyFont;
+  switch (choice) {
+    case 1: return FONT_CYRILLIC_SMALL;
+    case 2: return FONT_CYRILLIC_LARGE;
+    case 3: return FONT_CYRILLIC_NARROW;
+    case 4: return FONT_CYRILLIC_BOLD;
+  }
+  for (size_t pos = 0; text[pos];) {
+    uint8_t bytes;
+    const uint32_t cp = utf8_decode(text + pos, &bytes);
+    if (cp >= 0x0400 && cp <= 0x045F)
+      return (rows < 10 || legacyFont < 2) ? FONT_CYRILLIC_SMALL : FONT_CYRILLIC_LARGE;
+    pos += bytes ? bytes : 1;
+  }
+  return legacyFont;
+}
+
 void mode_2Dscrollingtext(void) {
   if (!strip.isMatrix || !SEGMENT.is2D()) FX_FALLBACK_STATIC; // not a 2D set-up
   FontManager fontManager(&SEGMENT);
@@ -6462,7 +6487,8 @@ void mode_2Dscrollingtext(void) {
 
   // Font selection
   bool useCustomFont = SEGMENT.check2;
-  uint8_t fontNum = map(SEGMENT.custom2, 0, 255, 0, 4);
+  const TextAppearance appearance(SEGMENT.textAppearance);
+  const uint8_t fontNum = selectTextFont(text, rows, useCustomFont, map(SEGMENT.custom2, 0, 255, 0, 4), appearance.font());
 
   // letters orientation: -2/+2 = upside down, -1 = 90° clockwise, 0 = normal, 1 = 90° counterclockwise
   const int8_t rotate = map(SEGMENT.custom3, 0, 31, -2, 2);
@@ -6524,7 +6550,18 @@ void mode_2Dscrollingtext(void) {
     SEGENV.step = strip.now + map(SEGMENT.speed, 0, 255, 250, 50);
   }
 
-  SEGMENT.fade_out(255 - (SEGMENT.custom1>>4));  // trail
+  if (appearance.legacy()) {
+    SEGMENT.fade_out(255 - (SEGMENT.custom1>>4));  // legacy background and trail
+  } else {
+    const uint32_t a = SEGMENT.textBgStart, b = SEGMENT.textBgEnd;
+    if (appearance.mode() == 1 || appearance.mode() == 6 || !appearance.strength()) {
+      SEGMENT.fill(appearance.pixel(a,b,0,0,cols,rows,strip.now));
+    } else for (int y=0; y<rows; y++) {
+      const uint32_t line = appearance.mode() == 2 ? appearance.pixel(a,b,0,y,cols,rows,strip.now) : 0;
+      for (int x=0; x<cols; x++)
+        SEGMENT.setPixelColorXY(x,y,appearance.mode() == 2 ? line : appearance.pixel(a,b,x,y,cols,rows,strip.now));
+    }
+  }
   uint32_t col1 = SEGMENT.color_from_palette(SEGENV.aux1, false, PALETTE_SOLID_WRAP, 0);
   uint32_t col2 = BLACK;
 
@@ -10943,6 +10980,40 @@ void mode_slow_transition(void) {
 static const char _data_FX_MODE_SLOW_TRANSITION[] PROGMEM = "Slow Transition@Time (min),,,,,,Sweep;!;!;1;pal=2,sx=0,ix=0";
 
 //////////////////////////////////////////////////////////////////////////////////////////
+#ifndef WLED_DISABLE_2D
+#define WLED_FX_SIN sin_approx // avoid libm sinf() tables in DRAM (ESP8266)
+#include "living_tree.h"
+#include "holiday_effects.h"
+void mode_living_tree(void) {
+  if (!strip.isMatrix || !SEGMENT.is2D()) FX_FALLBACK_STATIC;
+  const uint8_t style = (uint16_t(SEGMENT.custom1) * 3) >> 8;
+  auto px = [](int x, int y, uint32_t color) { SEGMENT.setPixelColorXY(x, y, color); };
+  // snow drift needs per-column state; fall back to the stateless scene if RAM is short
+  if (SEGENV.allocateData(LivingTree::driftStateSize(SEG_W)))
+    LivingTree::renderDrift(SEG_W, SEG_H, strip.now, SEGMENT.speed, SEGMENT.intensity,
+      style, SEGMENT.custom2, SEGMENT.check1, SEGMENT.check2, SEGENV.data, px);
+  else
+    LivingTree::render(SEG_W, SEG_H, strip.now, SEGMENT.speed, SEGMENT.intensity,
+      style, SEGMENT.custom2, SEGMENT.check1, SEGMENT.check2, px);
+}
+static const char _data_FX_LIVING_TREE[] PROGMEM = "Living Tree@Speed,Snow,Tree style,Garland brightness,,Snow,Ornaments;;;2;sx=128,ix=100,c1=0,c2=210,o1=1,o2=1";
+void mode_winter_forest(void) {
+  if (!strip.isMatrix || !SEGMENT.is2D()) FX_FALLBACK_STATIC;
+  HolidayEffects::render(SEG_W, SEG_H, strip.now, SEGMENT.speed, 0, [](int x, int y, uint32_t color){ SEGMENT.setPixelColorXY(x,y,color); });
+}
+void mode_frost_window(void) {
+  if (!strip.isMatrix || !SEGMENT.is2D()) FX_FALLBACK_STATIC;
+  HolidayEffects::render(SEG_W, SEG_H, strip.now, SEGMENT.speed, 1, [](int x, int y, uint32_t color){ SEGMENT.setPixelColorXY(x,y,color); });
+}
+void mode_christmas_bauble(void) {
+  if (!strip.isMatrix || !SEGMENT.is2D()) FX_FALLBACK_STATIC;
+  HolidayEffects::render(SEG_W, SEG_H, strip.now, SEGMENT.speed, 2, [](int x, int y, uint32_t color){ SEGMENT.setPixelColorXY(x,y,color); });
+}
+static const char _data_FX_WINTER_FOREST[] PROGMEM = "Winter Forest@Speed;;;2";
+static const char _data_FX_FROST_WINDOW[] PROGMEM = "Frost Window@Speed;;;2";
+static const char _data_FX_CHRISTMAS_BAUBLE[] PROGMEM = "Christmas Bauble@Speed;;;2";
+#endif
+
 // mode data
 static const char _data_RESERVED[] PROGMEM = "RSVD";
 
@@ -11177,6 +11248,10 @@ void WS2812FX::setupEffectData() {
   addEffect(FX_MODE_2DHIPHOTIC, &mode_2DHiphotic, _data_FX_MODE_2DHIPHOTIC);
   addEffect(FX_MODE_2DSINDOTS, &mode_2DSindots, _data_FX_MODE_2DSINDOTS);
   addEffect(FX_MODE_2DDNASPIRAL, &mode_2DDNASpiral, _data_FX_MODE_2DDNASPIRAL);
+  addEffect(FX_MODE_LIVING_TREE, &mode_living_tree, _data_FX_LIVING_TREE);
+  addEffect(FX_MODE_WINTER_FOREST, &mode_winter_forest, _data_FX_WINTER_FOREST);
+  addEffect(FX_MODE_FROST_WINDOW, &mode_frost_window, _data_FX_FROST_WINDOW);
+  addEffect(FX_MODE_CHRISTMAS_BAUBLE, &mode_christmas_bauble, _data_FX_CHRISTMAS_BAUBLE);
   addEffect(FX_MODE_2DBLACKHOLE, &mode_2DBlackHole, _data_FX_MODE_2DBLACKHOLE);
   addEffect(FX_MODE_2DSOAP, &mode_2Dsoap, _data_FX_MODE_2DSOAP);
   addEffect(FX_MODE_2DOCTOPUS, &mode_2Doctopus, _data_FX_MODE_2DOCTOPUS);

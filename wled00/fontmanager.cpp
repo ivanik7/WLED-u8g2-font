@@ -15,6 +15,10 @@
 #include "src/font/font_5x12.h"
 #include "src/font/console_font_6x8.h"
 #include "src/font/c64esque_9px.h"
+#include "src/font/font_cyrillic_5x8.h"
+#include "src/font/font_cyrillic_6x10.h"
+#include "src/font/font_cyrillic_narrow.h"
+#include "src/font/font_cyrillic_bold.h"
 
 // get metadata pointer
 SegmentFontMetadata* FontManager::getMetadata() {
@@ -203,6 +207,10 @@ void FontManager::rebuildCache(const char* text) {
     case 2: flashFont = console_font_6x8;      break;
     case 3: flashFont = c64esque_9px;          break;
     case 4: flashFont = font_5x12;             break;
+    case FONT_CYRILLIC_SMALL: flashFont = font_cyrillic_5x8;  break;
+    case FONT_CYRILLIC_LARGE: flashFont = font_cyrillic_6x10; break;
+    case FONT_CYRILLIC_NARROW: flashFont = font_cyrillic_narrow; break;
+    case FONT_CYRILLIC_BOLD: flashFont = font_cyrillic_bold; break;
   }
 
   // read wbf font header

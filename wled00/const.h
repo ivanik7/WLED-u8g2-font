@@ -150,7 +150,7 @@ static_assert(WLED_MAX_BUSSES <= 32, "WLED_MAX_BUSSES exceeds hard limit");
 
 #ifndef WLED_MAX_SEGNAME_LEN
   #ifdef ESP8266
-    #define WLED_MAX_SEGNAME_LEN 32
+    #define WLED_MAX_SEGNAME_LEN 64 // retain UTF-8 scroll-text presets on ESP8266
   #else
     #define WLED_MAX_SEGNAME_LEN 64
   #endif

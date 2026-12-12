@@ -844,7 +844,7 @@ function populateSegments(s)
 				`<i class="icons e-icon flr ${smpl}" id="sege${i}" onclick="expand(${i})">&#xe395;</i>`+
 				(cfg.comp.segpwr ? segp : '') +
 				`<div class="segin ${smpl}" id="seg${i}in">`+
-					`<input type="text" class="ptxt" id="seg${i}t" autocomplete="off" maxlength=${li.arch=="esp8266"?32:64} value="${inst.n?inst.n:""}" placeholder="Enter name..."/>`+
+					`<input type="text" class="ptxt" id="seg${i}t" autocomplete="off" maxlength=64 value="${inst.n?inst.n:""}" placeholder="Enter name..."/>`+
 					`<table class="infot segt">`+
 					`<tr>`+
 						`<td>${isMSeg?'Start X':'Start LED'}</td>`+
@@ -929,6 +929,7 @@ function populateEffects()
 {
 	var effects = eJson;
 	var html = "";
+	const effectName = name => window.wledTranslate ? window.wledTranslate(name) : name;
 
 	effects.shift(); // temporary remove solid
 	for (let i = 0; i < effects.length; i++) {
@@ -937,7 +938,7 @@ function populateEffects()
 			name:effects[i][1]
 		};
 	}
-	effects.sort((a,b) => (a.name).localeCompare(b.name));
+	effects.sort((a,b) => effectName(a.name).localeCompare(effectName(b.name)));
 	effects.unshift({
 		"id": 0,
 		"name": "Solid"
@@ -946,7 +947,7 @@ function populateEffects()
 	for (let ef of effects) {
 		// add slider and color control to setFX (used by requestjson)
 		let id = ef.id;
-		let nm = ef.name+" ";
+		let nm = effectName(ef.name)+" ";
 		let fd = "";
 		if (ef.name.indexOf("RSVD") < 0) {
 			if (Array.isArray(fxdata) && fxdata.length>id) {
@@ -1533,6 +1534,7 @@ function readState(s,command=false)
 	gId('checkO1').checked = !(!i.o1);
 	gId('checkO2').checked = !(!i.o2);
 	gId('checkO3').checked = !(!i.o3);
+	renderTextOptions(i);
 
 	if (s.error && s.error != 0) {
 		var errstr = "";
@@ -1605,6 +1607,29 @@ function readState(s,command=false)
 	updateUI();
 	return true;
 }
+
+function renderTextOptions(seg) {
+	const visible = seg.fx === 122 && seg.tx !== undefined;
+	gId('txOptions').classList.toggle('hide', !visible);
+	if (!visible) return;
+	const tx = seg.tx || 0, mode = tx >> 3 & 7;
+	gId('txFont').value = tx & 7;
+	gId('txFont').disabled = !!seg.o2;
+	gId('txBg').value = mode;
+	gId('txLevel').value = mode ? tx >> 6 : 64;
+	gId('txStart').value = '#' + (seg.txa ?? 0x12356b).toString(16).padStart(6,'0');
+	gId('txEnd').value = '#' + (seg.txc ?? 0x642eac).toString(16).padStart(6,'0');
+	gId('txColors').classList.toggle('hide', !mode || mode === 6);
+	gId('txSecond').classList.toggle('hide', mode < 2);
+}
+function sendTextOption(part) {
+	let seg = {};
+	if (part === 'start') seg.txa = parseInt(gId('txStart').value.slice(1),16);
+	else if (part === 'end') seg.txc = parseInt(gId('txEnd').value.slice(1),16);
+	else seg.tx = (Number(gId('txLevel').value) << 6) | (Number(gId('txBg').value) << 3) | Number(gId('txFont').value);
+	requestJson({seg});
+}
+// End text appearance
 
 // control HTML elements for Slider and Color Control (original ported form WLED-SR)
 // Technical notes

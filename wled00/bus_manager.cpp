@@ -5,7 +5,9 @@
 #include <Arduino.h>
 #include <IPAddress.h>
 #ifdef ARDUINO_ARCH_ESP32
+#ifndef WLED_DISABLE_MDNS
 #include <ESPmDNS.h>
+#endif
 #include "src/dependencies/network/Network.h" // for isConnected() (& WiFi)
 #include "driver/ledc.h"
 #include "soc/ledc_struct.h"
@@ -746,11 +748,14 @@ void BusNetwork::resolveHostname() {
   static std::shared_ptr<AsyncDNS> DNSlookup; // TODO: make this dynamic? requires to handle the callback properly
   if (Network.isConnected()) {
     IPAddress clnt;
+    #ifndef WLED_DISABLE_MDNS
     if (strlen(cmDNS) > 0) {
       clnt = MDNS.queryHost(_hostname);
       if (clnt != IPAddress()) _client = clnt; // update client IP if not null
     }
-    else {
+    else
+    #endif
+    {
       int timeout = 5000; // 5 seconds timeout
       DNSlookup = AsyncDNS::query(_hostname.c_str(), DNSlookup); // start async DNS query
       while (DNSlookup->status() == AsyncDNS::result::Busy && timeout-- > 0) {

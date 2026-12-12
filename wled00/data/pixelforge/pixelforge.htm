@@ -585,7 +585,7 @@ function imgRm(nm){
 
 // check for tool compatibility with current wled version (wled_min requirement in pftools.json)
 function compTool(t) {
-	if (!t.wled_min || !wv) return true;
+	if (!t.wled_min || !wv || !wv[0]) return true; // version unknown (info request failed): this page itself ships only with WLED 16+
 	const m = t.wled_min.match(/\d+/g);
 	const a = wv, b = [m[0]|0, m[1]|0];
 	return a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]);
@@ -695,8 +695,16 @@ async function insT(id) {
 
 /* fs/mem info & wled version */
 async function fsMem(){
+	// ESP8266 may answer 503 while the page is loading many files: retry before giving up
+	for (let i = 0; i < 5; i++) {
+		if (await fsMemTry()) return;
+		await new Promise(r => setTimeout(r, 700 * (i + 1)));
+	}
+}
+async function fsMemTry(){
 	try{
 		const r=await fetch(getURL('/json/info'));
+		if (!r.ok) return false;
 		const info=await r.json();
 		if (info){
 			if (info.fs) {
@@ -707,8 +715,10 @@ async function fsMem(){
 				const m = info.ver.match(/\d+/g); // extract all numbers from version string (e.g. "16.1.0-beta" → [16, 1])
 				wv = [parseInt(m[0]) || 0, parseInt(m[1]) || 0];
 			}
+			return true;
 		}
 	}catch(e){console.error(e);}
+	return false;
 }
 
 /* drag-drop + file input */

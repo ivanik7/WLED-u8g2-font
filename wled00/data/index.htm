@@ -270,6 +270,21 @@
 					<span class="checkmark"></span>
 				</label>
 			</div>
+			<div id="txOptions" class="hide">
+				<label for="txFont">Text font</label>
+				<select id="txFont" onchange="sendTextOption('font')">
+					<option value="0">Automatic</option><option value="1">Compact 5×8</option><option value="2">Large 6×10</option><option value="3">Narrow</option><option value="4">Bold 7×10</option>
+				</select><br>
+				<label for="txBg">Text background</label>
+				<select id="txBg" onchange="sendTextOption('bg')">
+					<option value="0">Classic background</option><option value="6">No background</option><option value="1">Solid background</option><option value="2">Background gradient</option><option value="3">Aurora background</option><option value="4">Wave background</option><option value="5">Nebula background</option>
+				</select><br>
+				<div id="txColors" class="hide">
+					<label for="txStart">Background color 1</label> <input type="color" id="txStart" onchange="sendTextOption('start')">
+					<span id="txSecond"><label for="txEnd">Background color 2</label> <input type="color" id="txEnd" onchange="sendTextOption('end')"></span><br>
+					<label for="txLevel">Background brightness</label> <input type="range" id="txLevel" min="0" max="255" onchange="sendTextOption('level')">
+				</div>
+			</div>
 		</div>
 	</div>
 
@@ -385,5 +400,7 @@
 <!--  <script src="iro.js"></script> NOTE: iro.js is loaded at the beginning of index.js -->
 <script src="rangetouch.js"></script>
 <script src="index.js"></script>
+<script src="ru-effects.js"></script>
+<script src="ru-ui.js"></script>
 </body>
 </html>
