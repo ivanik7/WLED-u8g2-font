@@ -25,7 +25,10 @@ def create_release(source):
         release_name = release_name_def.replace("\\\"", "")
         with open("package.json", "r") as package:
             version = json.load(package)["version"]        
-        release_file = os.path.join(OUTPUT_DIR, "release", f"WLED_{version}_{release_name}.bin")
+        # optional per-env file suffix: lets a variant keep the same WLED_RELEASE_NAME (OTA-compatible)
+        # while producing a distinct release file name
+        suffix = env.GetProjectOption("custom_release_suffix", "")
+        release_file = os.path.join(OUTPUT_DIR, "release", f"WLED_{version}_{release_name}{suffix}.bin")
         release_gz_file = release_file + ".gz"
         print(f"Copying {source} to {release_file}")
         shutil.copy(source, release_file)
