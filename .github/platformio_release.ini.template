@@ -17,13 +17,13 @@
 default_envs = nodemcuv2
                esp8266_2m
                esp8266_2m_min
-               esp01_1m_full
+               ;esp01_1m_full  ; 1 MB flash: does not fit with the Russian UI, Cyrillic fonts and holiday effects
                nodemcuv2_160
                esp8266_2m_160
-               esp01_1m_full_160
+               ;esp01_1m_full_160  ; 1 MB flash: does not fit with the Russian UI, Cyrillic fonts and holiday effects
                nodemcuv2_compat
                esp8266_2m_compat
-               esp01_1m_full_compat
+               ;esp01_1m_full_compat  ; 1 MB flash: does not fit with the Russian UI, Cyrillic fonts and holiday effects
                esp32dev
                esp32dev_debug
                esp32_eth
