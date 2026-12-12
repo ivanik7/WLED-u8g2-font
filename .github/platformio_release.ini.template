@@ -44,3 +44,6 @@ default_envs = nodemcuv2
                esp32s3dev_16MB_opi_hub75 ;; MoonHub
                esp32s3dev_4MB_qspi_hub75 ;; HD-WF2
                waveshare_esp32s3_32MB_hub75
+               ; lean holiday-matrix builds (platformio_override.ini)
+               nodemcuv2_160_holiday
+               esp32c3_holiday
