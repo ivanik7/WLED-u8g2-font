@@ -328,6 +328,8 @@ writeChunks(
       name: "JS_common",
       method: "gzip",
       filter: "js-minify",
+      // Settings pages share one compressed translation payload on constrained devices.
+      mangle: (str) => str + "\n;\n" + fs.readFileSync("wled00/data/ru-ui.js", "utf8"),
     },
     {
       file: "settings.htm",

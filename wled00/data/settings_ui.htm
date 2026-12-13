@@ -281,18 +281,5 @@
 		<hr><button type="button" onclick="cLS()">Clear local storage</button>
 		<hr><button type="button" onclick="B()">Back</button><button type="button" onclick="Save()">Save</button>
 	</form>
-	<script>
-	// Language picker: ru-ui.js (which reads this key) is only inlined into the main UI,
-	// so this page needs its own handler. Stored per browser and per device address.
-	(() => {
-		const key = 'wled.ui.language', p = document.getElementById('wledLanguage');
-		if (!p) return;
-		try { p.value = localStorage.getItem(key) === 'ru' ? 'ru' : 'en'; } catch (e) {}
-		p.addEventListener('change', () => {
-			try { localStorage.setItem(key, p.value); showToast(p.value === 'ru' ? 'Русский язык включён. Обновите главную страницу.' : 'English enabled. Refresh the main UI.'); }
-			catch (e) {}
-		});
-	})();
-	</script>
 </body>
 </html>

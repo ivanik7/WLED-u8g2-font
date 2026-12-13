@@ -246,38 +246,38 @@ button, .btn {
 	<div class="title">WLED<span class="sh">PixelForge</span></div>
 
 	<div class="tb">
-		<button class="active" id="tImg">Image Tool</button>
-		<button id="tTxt">Scrolling Text</button>
-		<button id="tOth">Other Tools</button>
+		<button class="active" id="tImg" data-ru="Изображения">Image Tool</button>
+		<button id="tTxt" data-ru="Бегущая строка">Scrolling Text</button>
+		<button id="tOth" data-ru="Другие инструменты">Other Tools</button>
 	</div>
 
 	<div id="iTab" class="tabc active">
-		<h3 style="margin-top:20px;">Target Segment</h3>
+		<h3 style="margin-top:20px;" data-ru="Целевой сегмент">Target Segment</h3>
 		<select id="seg"></select>
 
-		<h3>Images on Device</h3>
+		<h3 data-ru="Изображения на устройстве">Images on Device</h3>
 		<div class="g" id="gr"></div>
 
-		<h3>Upload New Image</h3>
+		<h3 data-ru="Загрузить изображение">Upload New Image</h3>
 		<div id="drop" class="dp">
-			<p>Drop image or click to select</p>
+			<p data-ru="Перетащите изображение или нажмите для выбора">Drop image or click to select</p>
 		</div>
 		<input type="file" id="src" accept="image/*" style="display:none">
 
 		<div class="ed" id="ed">
-			<h3 style="margin-top:0;padding-top:0;border-top:0">Crop & Adjust Image</h3>
+			<h3 style="margin-top:0;padding-top:0;border-top:0" data-ru="Обрезка и настройка изображения">Crop & Adjust Image</h3>
 
 			<div class="crw">
-				<button class="sml" id="matchAspect">Match Aspect Ratio</button>
-				<button class="sml" id="matchSize">Match Size (1:1)</button>
-				<button class="sml" id="fullSize">Full Size</button>
-				<button class="sml" id="resetCrop">Reset</button>
+				<button class="sml" id="matchAspect" data-ru="Сохранить пропорции">Match Aspect Ratio</button>
+				<button class="sml" id="matchSize" data-ru="Размер 1:1">Match Size (1:1)</button>
+				<button class="sml" id="fullSize" data-ru="Полный размер">Full Size</button>
+				<button class="sml" id="resetCrop" data-ru="Сброс">Reset</button>
 			</div>
 
 			<div class="cw">
 				<div style="width:100%">
 					<div class="slc">
-						<label>Rotation:  <span id="rotVal">0</span>° <input type="checkbox" id="snap">snap</label>
+						<label><span data-ru="Поворот:">Rotation:</span>  <span id="rotVal">0</span>° <input type="checkbox" id="snap"><span data-ru="привязка">snap</span></label>
 						<input type="range" id="rotSl" min="0" max="359" value="0" class="sl">
 					</div>
 					<div class="slc">
@@ -287,22 +287,22 @@ button, .btn {
 					<canvas id="cv" width="500" height="500"></canvas>
 				</div>
 
-				<small>Preview at target resolution</small>
+				<small data-ru="Предпросмотр в целевом разрешении">Preview at target resolution</small>
 
 				<canvas id="pv"></canvas>
 
 				<div class="slc">
-					<label>Dark Pixel Cutoff</label>
+					<label data-ru="Порог тёмных пикселей">Dark Pixel Cutoff</label>
 					<input type="range" id="bt" min="0" max="255" value="0" class="sl">
 					<div style="display:flex;align-items:center;justify-content:center;margin-bottom:15px">
-						<label for="bg" style="margin-right:10px">Background Color</label>
+						<label for="bg" style="margin-right:10px" data-ru="Цвет фона">Background Color</label>
 						<input type="color" id="bg" value="#000000">
 					</div>
 				</div>
 
 				<div style="display:none" id="sz">
 					<div>
-						<label>Output size:</label>
+						<label data-ru="Размер результата:">Output size:</label>
 						<input type="number" id="w" value="16" min="1" size="5">
 						x
 						<input type="number" id="h" value="16" min="1" size="5">
@@ -314,96 +314,103 @@ button, .btn {
 
 		<div class="row" style="margin-top:20px">
 			<div class="col">
-				<label for="fn">Filename</label>
+				<label for="fn" data-ru="Имя файла">Filename</label>
 				<input type="text" id="fn" placeholder="image" maxlength="26">
-				<small>.gif will be added</small>
+				<small data-ru="Расширение .gif будет добавлено">.gif will be added</small>
 			</div>
 		</div>
-		<button class="btn" id="up">Convert & Upload to WLED</button>
+		<button class="btn" id="up" data-ru="Преобразовать и загрузить в WLED">Convert & Upload to WLED</button>
 	</div>
 </div>
 
 <div id="xTab" class="tabc">
-	<h3 style="margin-top:20px;">Target Segment</h3>
+	<h3 style="margin-top:20px;" data-ru="Целевой сегмент">Target Segment</h3>
 	<select id="segT"></select>
 	<div id="ti">
-		<h3>Text to show</h3>
+		<h3 data-ru="Текст для отображения">Text to show</h3>
 		<div class="col" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap">
-			<input type="text" id="txt" placeholder="Enter text" maxlength="64"  style="margin-left:15px;flex:1;min-width:300px;">
+			<input type="text" id="txt" placeholder="Enter text" data-ru-placeholder="Введите текст" maxlength="64"  style="margin-left:15px;flex:1;min-width:300px;">
 			<button class="btn" id="aTxt">✓</button>
 		</div>
-		<small style="display:block;text-align:center;">Preview - actual display may differ</small>
+		<small style="display:block;text-align:center;" data-ru="Предпросмотр — на устройстве изображение может отличаться">Preview - actual display may differ</small>
 		<canvas id="tpv" width="100" height="50" style="background:#000;display:block;margin:10px auto;border-radius:8px;width:300px;height:150px;"></canvas>
 
-		<h3>Settings</h3>
+		<h3 data-ru="Настройки">Settings</h3>
 		<div class="cs">
-				<div class="fr">Speed <input type="range" id="sx" min="0" max="255"></div>
-				<div class="fr">Y Offset <input type="range" id="ix" min="0" max="255"></div>
-				<div class="fr">Trail <input type="range" id="c1" min="0" max="255" value="0"></div>
-				<div class="fr">Font <input type="range" id="c2" min="3" max="255" step="63"></div>
-				<div class="fr">Rotate <input type="range" id="c3" min="3" max="31" step="7"></div>
+				<div class="fr"><span data-ru="Скорость">Speed</span> <input type="range" id="sx" min="0" max="255"></div>
+				<div class="fr"><span data-ru="Смещение по Y">Y Offset</span> <input type="range" id="ix" min="0" max="255"></div>
+				<div class="fr"><span data-ru="Шлейф">Trail</span> <input type="range" id="c1" min="0" max="255" value="0"></div>
+				<div class="fr"><span data-ru="Шрифт">Font</span> <input type="range" id="c2" min="3" max="255" step="63"></div>
+				<div class="fr"><span data-ru="Поворот">Rotate</span> <input type="range" id="c3" min="3" max="31" step="7"></div>
 		</div>
 
 		<div class="col" style="display:flex;gap:20px;justify-content:center;">
 			<label style="display:flex;align-items:center;gap:5px">
-				<input type="checkbox" id="o1"> Gradient
+				<input type="checkbox" id="o1"> <span data-ru="Градиент">Gradient</span>
 			</label>
 			<label style="display:flex;align-items:center;gap:5px">
-				<input type="checkbox" id="o2"> Custom Font
+				<input type="checkbox" id="o2"> <span data-ru="Свой шрифт">Custom Font</span>
 			</label>
 			<label style="display:flex;align-items:center;gap:5px">
-				<input type="checkbox" id="o3"> Reverse
+				<input type="checkbox" id="o3"> <span data-ru="Обратное направление">Reverse</span>
 			</label>
 		</div>
 
-		<h3>Available Tokens</h3>
+		<h3 data-ru="Доступные подстановки">Available Tokens</h3>
 		<div style="padding:15px;">
 			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;text-align:left">
 				<div><a href="#" class="tk" data-t="#TIME">#TIME</a> - HH:MM AM/PM</div>
 				<div><a href="#" class="tk" data-t="#HHMM">#HHMM</a> - HH:MM</div>
 				<div><a href="#" class="tk" data-t="#DATE">#DATE</a> - DD.MM.YYYY</div>
-				<div><a href="#" class="tk" data-t="#DDMM">#DDMM</a> - Day.Month</div>
-				<div><a href="#" class="tk" data-t="#MMDD">#MMDD</a> - Month/Day</div>
-				<div><a href="#" class="tk" data-t="#YYYY">#YYYY</a> - Year</div>
-				<div><a href="#" class="tk" data-t="#YY">#YY</a> - Year 2-digit</div>
-				<div><a href="#" class="tk" data-t="#HH">#HH</a> - Hours</div>
-				<div><a href="#" class="tk" data-t="#MM">#MM</a> - Minutes</div>
-				<div><a href="#" class="tk" data-t="#SS">#SS</a> - Seconds</div>
-				<div><a href="#" class="tk" data-t="#MO">#MO</a> - Month number</div>
-				<div><a href="#" class="tk" data-t="#DD">#DD</a> - Day number</div>
-				<div><a href="#" class="tk" data-t="#MON">#MON</a> - Month (Jan)</div>
-				<div><a href="#" class="tk" data-t="#MONL">#MONL</a> - Month (January)</div>
-				<div><a href="#" class="tk" data-t="#DAY">#DAY</a> - Weekday (Mon)</div>
-				<div><a href="#" class="tk" data-t="#DDDD">#DDDD</a> - Weekday (Monday)</div>
+				<div><a href="#" class="tk" data-t="#DDMM">#DDMM</a> - <span data-ru="День.Месяц">Day.Month</span></div>
+				<div><a href="#" class="tk" data-t="#MMDD">#MMDD</a> - <span data-ru="Месяц/День">Month/Day</span></div>
+				<div><a href="#" class="tk" data-t="#YYYY">#YYYY</a> - <span data-ru="Год">Year</span></div>
+				<div><a href="#" class="tk" data-t="#YY">#YY</a> - <span data-ru="Год, 2 цифры">Year 2-digit</span></div>
+				<div><a href="#" class="tk" data-t="#HH">#HH</a> - <span data-ru="Часы">Hours</span></div>
+				<div><a href="#" class="tk" data-t="#MM">#MM</a> - <span data-ru="Минуты">Minutes</span></div>
+				<div><a href="#" class="tk" data-t="#SS">#SS</a> - <span data-ru="Секунды">Seconds</span></div>
+				<div><a href="#" class="tk" data-t="#MO">#MO</a> - <span data-ru="Номер месяца">Month number</span></div>
+				<div><a href="#" class="tk" data-t="#DD">#DD</a> - <span data-ru="Число месяца">Day number</span></div>
+				<div><a href="#" class="tk" data-t="#MON">#MON</a> - <span data-ru="Месяц (Jan)">Month (Jan)</span></div>
+				<div><a href="#" class="tk" data-t="#MONL">#MONL</a> - <span data-ru="Месяц (January)">Month (January)</span></div>
+				<div><a href="#" class="tk" data-t="#DAY">#DAY</a> - <span data-ru="День недели (Mon)">Weekday (Mon)</span></div>
+				<div><a href="#" class="tk" data-t="#DDDD">#DDDD</a> - <span data-ru="День недели (Monday)">Weekday (Monday)</span></div>
 			</div>
 			<div style="margin:10px;">
-				<strong>Tips:</strong></small><br>
-				• Mix text and tokens: "It's #HHMM O'Clock" or "#HH:#MM:#SS"<br>
-				• Add '0' suffix for leading zeros: #TIME0, #HH0, etc.
+				<strong data-ru="Советы:">Tips:</strong></small><br>
+				<span data-ru="• Сочетайте текст и подстановки: «Сейчас #HHMM» или «#HH:#MM:#SS»">• Mix text and tokens: "It's #HHMM O'Clock" or "#HH:#MM:#SS"</span><br>
+				<span data-ru="• Добавьте 0 в конце для ведущих нулей: #TIME0, #HH0 и т. д.">• Add '0' suffix for leading zeros: #TIME0, #HH0, etc.</span>
 			</div>
 			<hr>
-			<h3>Custom Fonts</h3>
-			<small>FX uses first 5 fonts only</small><br>
+			<h3 data-ru="Пользовательские шрифты">Custom Fonts</h3>
+			<small data-ru="Эффект использует только первые 5 шрифтов">FX uses first 5 fonts only</small><br>
 			<div id="fList" style="display:flex; flex-wrap:wrap; gap:8px; padding:10px; justify-content:center;"></div>
-			<button class="btn sml" id="dcf" style="margin:5px auto; display:block; font-size:11px;">Download Classic WLED Fonts</button>
+			<button class="btn sml" id="dcf" style="margin:5px auto; display:block; font-size:11px;" data-ru="Скачать стандартные шрифты WLED">Download Classic WLED Fonts</button>
 		</div>
 	</div>
-	<div id="ti1D" style="display:none;">Not available in 1D</div>
+	<div id="ti1D" style="display:none;" data-ru="Недоступно для 1D">Not available in 1D</div>
 </div>
 <div id="oTab" class="tabc">
 	<div id="tools">
-		<div style="padding:20px;text-align:center;">Loading tools...</div>
+		<div style="padding:20px;text-align:center;" data-ru="Загрузка инструментов…">Loading tools...</div>
 	</div>
 </div>
 
 <div style="margin:20px 0">
-	<button class="btn" onclick="window.location.href=getURL('/')">Back to the controls</button>
+	<button class="btn" onclick="window.location.href=getURL('/')" data-ru="Вернуться к управлению">Back to the controls</button>
 </div>
 
 <div id="ov"></div>
 <div id="mem" style="display:none;font-size:12px;color:#aaa;"></div>
 
 <script>
+// AI: PixelForge language helpers
+// Read the preference on demand so dynamically generated content follows it.
+function pfText(en, ru) {
+	try { return localStorage.getItem('wled.ui.language') === 'ru' ? ru : en; }
+	catch (_) { return en; }
+}
+// AI: PixelForge language helpers end
 const imgageFX = 53; // image effect number
 const txtFX = 122;   // scrolling text effect number
 const getId = (i) => document.getElementById(i); // getId() is defined in common.js, but needed before it is loaded
@@ -480,14 +487,14 @@ function segLoad(){
 		if(j.seg&&j.seg.length){
 			j.seg.forEach(({id,n,start,stop,startY,stopY,fx})=>{
 				const w=stop-start,h=(stopY-startY)||1;
-				const t = (n || `Segment ${id}`) + (h>1 ? ` (${w}x${h})` : ` (${w}px)`) + (fx===imgageFX ? ' [Image]' : (fx===txtFX ? ' [Scrolling Text]' : ''));
+				const t = (n || pfText(`Segment ${id}`, `Сегмент ${id}`)) + (h>1 ? ` (${w}x${h})` : ` (${w}px)`) + (fx===imgageFX ? pfText(' [Image]', ' [Изображение]') : (fx===txtFX ? pfText(' [Scrolling Text]', ' [Бегущая строка]') : ''));
 				const o=new Option(t,id);
 				o.dataset.w=w; o.dataset.h=h; o.dataset.fx=fx||0;
 				s1.add(o); // gif tool
 				s2.add(o.cloneNode(true)); // scrolling text tool
 			});
 		}else{
-			const o=new Option('Segment 0',0);
+			const o=new Option(pfText('Segment 0', 'Сегмент 0'),0);
 			s1.add(o); s2.add(o.cloneNode(true));
 		}
 		if(v1) s1.value=v1; if(v2) s2.value=v2;
@@ -536,7 +543,7 @@ async function imgLoad(){
 			grid.innerHTML='';
 			iL=[...newList];
 			if(!imgs.length){
-				grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#aaa;padding:20px">No images</div>';
+				grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;color:#aaa;padding:20px">${pfText('No images', 'Нет изображений')}</div>`;
 				return;
 			}
 			await imgLoad2(imgs);
@@ -653,19 +660,19 @@ function renderTools() {
 				compatible ?
 					`<div class="crw">
 						${installed ?
-							  `<button class="btn" onclick="window.location.href=getURL('/${esc(t.file)}')">Open</button>`
-							: `<button class="btn" onclick="insT('${esc(t.id)}')">Install</button>`
+							  `<button class="btn" onclick="window.location.href=getURL('/${esc(t.file)}')">${pfText('Open', 'Открыть')}</button>`
+							: `<button class="btn" onclick="insT('${esc(t.id)}')">${pfText('Install', 'Установить')}</button>`
 						}
 						${t.pending && installed ?
-							  `<button class="btn" style="color:#fb2" onclick="insT('${esc(t.id)}')">Update v${esc(t.pending.ver)}</button>`
+							  `<button class="btn" style="color:#fb2" onclick="insT('${esc(t.id)}')">${pfText('Update', 'Обновить')} v${esc(t.pending.ver)}</button>`
 							: ''
 						}
 				   </div>`
-				: `<div style="color:#f44;font-size:12px;"> Requires WLED ${esc(target.wled_min)} </div>`
+				: `<div style="color:#f44;font-size:12px;"> ${pfText('Requires WLED', 'Требуется WLED')} ${esc(target.wled_min)} </div>`
 			}
 		</div>`;
 	});
-	getId('tools').innerHTML = h || 'No tools found (offline?).';
+	getId('tools').innerHTML = h || pfText('No tools found (offline?).', 'Инструменты не найдены (нет подключения?).');
 }
 
 // install or update tool
@@ -675,11 +682,11 @@ async function insT(id) {
 	try {
 		const src = t.pending || t;
 		const f = await fetch(src.url); // url in json must be pointing to a gz file
-		if (!f.ok) throw new Error("Download failed " + f.status);
+		if (!f.ok) throw new Error(pfText("Download failed ", "Ошибка загрузки ") + f.status);
 		const fd = new FormData();
 		fd.append("data", await f.blob(), src.file + '.gz'); // always use gz for file name (source MUST be gz)
 		const u = await fetch(getURL("/upload"), { method: "POST", body: fd });
-		alert(u.ok ? "Tool installed!" : "Install failed");
+		alert(u.ok ? pfText("Tool installed!", "Инструмент установлен!") : pfText("Install failed", "Ошибка установки"));
 		if (u.ok && t.pending) {
 			// save and remove update info after successful update
 			Object.assign(t, t.pending);
@@ -688,7 +695,7 @@ async function insT(id) {
 		await saveToolsjson();
 		await flU(); // refresh file list
 		renderTools();
-	} catch(e) { alert("Error " + e.message); }
+	} catch(e) { alert(pfText("Error ", "Ошибка: ") + e.message); }
 	fsMem(); // refresh memory info after upload
 	ovHide();
 }
@@ -708,7 +715,7 @@ async function fsMemTry(){
 		const info=await r.json();
 		if (info){
 			if (info.fs) {
-				getId("mem").textContent=`by @dedehai | Memory: ${info.fs.u} KB / ${info.fs.t} KB`;
+				getId("mem").textContent=`by @dedehai | ${pfText('Memory:', 'Память:')} ${info.fs.u} KB / ${info.fs.t} KB`;
 				getId("mem").style.display="block";
 			}
 			if (info.ver) {
@@ -767,7 +774,7 @@ function fileHandle() {
 				tctx.putImageData(new ImageData(new Uint8ClampedArray(gF[0].pixels), gI.width, gI.height), 0, 0);
 				imgShow(tc.toDataURL(), file.name);
 			} catch (err) {
-				msg('GIF load failed', 'err');
+				msg(pfText('GIF load failed', 'Не удалось загрузить GIF'), 'err');
 				console.error(err);
 			}
 		} else {
@@ -795,7 +802,7 @@ function imgShow(src, name) {
 	cI = new Image();
 	cI.onload = () => {
 		getId('ed').classList.add('active');
-		getId('drop').innerHTML = `<p>Image loaded: ${name}<br><small>Drop another to replace</small></p>`;
+		getId('drop').innerHTML = `<p>${pfText('Image loaded:', 'Изображение загружено:')} ${esc(name)}<br><small>${pfText('Drop another to replace', 'Перетащите другое изображение для замены')}</small></p>`;
 		getId('fn').value = name.split('.')[0].substring(0, 16);
 		viewReset();
 		cr.w = cv.width * 0.8; cr.h = cv.height * 0.8;
@@ -835,14 +842,14 @@ function gifStop(){ if(aT){ clearInterval(aT); aT=null; } }
 
 /* formats not supported by WLED */
 function unsup(url, name) {
-	alert(`Image format not supported.\nPlease convert to GIF or use PIXEL MAGIC TOOL`);
+	alert(pfText(`Image format not supported.\nPlease convert to GIF or use PIXEL MAGIC TOOL`, `Формат изображения не поддерживается.\nПреобразуйте его в GIF или используйте PIXEL MAGIC TOOL`));
 	fetch(url).then(r => r.blob()).then(b => {
 		const f = new File([b], name, { type: b.type });
 		const dt = new DataTransfer();
 		dt.items.add(f);
 		getId('src').files = dt.files;
 		fileHandle();
-	}).catch(() => msg('Failed to load image', 'err'));
+	}).catch(() => msg(pfText('Failed to load image', 'Не удалось загрузить изображение'), 'err'));
 }
 
 /* size change -> redraw */
@@ -1114,7 +1121,7 @@ getId('up').onclick = async () => {
 	const w = +getId('w').value, h = +getId('h').value, fn = getId('fn').value.trim() || 'image';
 	const filename = `${fn}.gif`;
 	const repl = iL.includes(filename);
-	if (repl && !confirm(`${filename} already exists. Overwrite?`)) return;
+	if (repl && !confirm(pfText(`${filename} already exists. Overwrite?`, `${filename} уже существует. Перезаписать?`))) return;
 
 	ovShow();
 	try {
@@ -1179,14 +1186,14 @@ getId('up').onclick = async () => {
 		const r = await fetch(getURL('/upload'), { method: 'POST', body: fd });
 
 		if (r.ok) {
-			msg(`${filename} uploaded`);
+			msg(pfText(`${filename} uploaded`, `${filename} загружен`));
 			if (repl) imgRm(filename);
 			await imgLoad();
 			getId('src').value = '';
-			getId('drop').innerHTML = '<p>Drop image or click to select</p>';
-		} else msg('Upload failed', 'err');
+			getId('drop').innerHTML = `<p>${pfText('Drop image or click to select', 'Перетащите изображение или нажмите для выбора')}</p>`;
+		} else msg(pfText('Upload failed', 'Ошибка загрузки'), 'err');
 	} catch (e) {
-		msg(`Error: ${e.message}`, 'err');
+		msg(pfText(`Error: ${e.message}`, `Ошибка: ${e.message}`), 'err');
 	} finally {
 		fsMem(); // refresh memory info after upload
 		ovHide();
@@ -1197,7 +1204,7 @@ getId('up').onclick = async () => {
 async function imgPlay(url,name){
 	const tgt=+getId('seg').value,cur=curImgSeg();
 	if(cur!==null && cur!==tgt){
-		if(!confirm(`Segment ${cur} is currently displaying an image. Switch image display to segment ${tgt}?`))return;
+		if(!confirm(pfText(`Segment ${cur} is currently displaying an image. Switch image display to segment ${tgt}?`, `На сегменте ${cur} уже отображается изображение. Переключить показ на сегмент ${tgt}?`)))return;
 	}
 	ovShow();
 	try{
@@ -1210,10 +1217,10 @@ async function imgPlay(url,name){
 		const r=await fetch(getURL('/json/state'),{method:'POST',body:JSON.stringify(j)});
 		const out=await r.json();
 		if(out.success){
-			msg(`Playing ${name}`);
+			msg(pfText(`Playing ${name}`, `Воспроизводится ${name}`));
 			await segLoad();
-		}else msg('Failed to play','err');
-	}catch(e){msg(`Error: ${e.message}`,'err');}
+		}else msg(pfText('Failed to play', 'Не удалось воспроизвести'),'err');
+	}catch(e){msg(pfText(`Error: ${e.message}`, `Ошибка: ${e.message}`),'err');}
 	finally{ovHide();}
 }
 
@@ -1224,8 +1231,8 @@ function menuShow(x,y){
 	m.className='cm';
 	m.style.left=x+'px'; m.style.top=y+'px';
 	m.innerHTML=`
-		<button onclick="imgDl()">Download</button>
-		<button class="danger" onclick="deleteFile(sI.name)">Delete</button>`;
+		<button onclick="imgDl()">${pfText('Download', 'Скачать')}</button>
+		<button class="danger" onclick="deleteFile(sI.name)">${pfText('Delete', 'Удалить')}</button>`;
 	d.body.appendChild(m);
 	setTimeout(()=>{
 		const h=e=>{
@@ -1241,8 +1248,8 @@ async function imgDl(){
 		const r=await fetch(sI.url),b=await r.blob();
 		const u=URL.createObjectURL(b),a=cE('a');
 		a.href=u;a.download=sI.name;a.click();
-		URL.revokeObjectURL(u); msg('Downloaded');
-	}catch(e){msg('Download failed','err');}
+		URL.revokeObjectURL(u); msg(pfText('Downloaded', 'Скачано'));
+	}catch(e){msg(pfText('Download failed', 'Ошибка скачивания'),'err');}
 	menuClose();
 }
 
@@ -1250,16 +1257,16 @@ async function deleteFile(name){
 	name = name.replace('/',''); // remove leading slash if present (just in case)
 	if (fL.some(f => f.name.replace('/','') === `${name}.gz`))
 		name += '.gz'; // if .gz version of file exists, delete that (handles tools which are stored gzipped on device)
-	if(!confirm(`Delete ${name}?`))return;
+	if(!confirm(pfText(`Delete ${name}?`, `Удалить ${name}?`)))return;
 	ovShow();
 	try{
 		const r = await fetch(getURL(`/edit?func=delete&path=/${name}`));
 		if(r.ok){ 
-			msg('Deleted');
+			msg(pfText('Deleted', 'Удалено'));
 			imgRm(name); // remove image from grid (if this was not an image, this does nothing)
 		}
-		else msg('Delete failed! File in use?','err');
-	}catch(e){msg('Delete failed','err');}
+		else msg(pfText('Delete failed! File in use?', 'Не удалось удалить. Файл используется?'),'err');
+	}catch(e){msg(pfText('Delete failed', 'Ошибка удаления'),'err');}
 	finally{ovHide();}
 	fsMem(); 			 // refresh memory info after delete
 	menuClose();   // close menu (used for image delete button)
@@ -1333,9 +1340,9 @@ getId('aTxt').onclick=async()=>{
 		const j={on:true,seg:{id,fx:122,n:txt,sx:+getId('sx').value,ix:+getId('ix').value,c1:+getId('c1').value,c2:+getId('c2').value,c3:+getId('c3').value,o1:getId('o1').checked,o3:getId('o3').checked}};
 		const r=await fetch(getURL('/json/state'),{method:'POST',body:JSON.stringify(j)});
 		const out=await r.json();
-		if(out.success!==false){ msg(`Applied to Segment ${id}`); await segLoad(); }
-		else msg('Failed to apply','err');
-	}catch(e){ msg(`Error: ${e.message}`,'err'); }
+		if(out.success!==false){ msg(pfText(`Applied to Segment ${id}`, `Применено к сегменту ${id}`)); await segLoad(); }
+		else msg(pfText('Failed to apply', 'Не удалось применить'),'err');
+	}catch(e){ msg(pfText(`Error: ${e.message}`, `Ошибка: ${e.message}`),'err'); }
 	finally{ ovHide(); }
 };
 
@@ -1344,21 +1351,21 @@ function scanFonts(){
     const wbf=(fL||[]).filter(f=>f.name.endsWith('.wbf'));
     getId('fList').innerHTML=wbf.map(f=>
         `<span>${f.name} <b onclick="delFont('${f.name}')" style="cursor:pointer;color:#8cf;padding:0 3px">✖</b></span>`
-    ).join('')||'<span style="color:#888">None</span>';
+    ).join('')||`<span style="color:#888">${pfText('None', 'Нет')}</span>`;
 		getId('dcf').style.display=classics.every(fn=>wbf.some(f=>f.name===fn))?'none':'block'; // hide "Download classic fonts" button if all are present
 }
 
 // delete font file
 async function delFont(name){
-    if(!confirm(`Delete ${name}?`))return;
+    if(!confirm(pfText(`Delete ${name}?`, `Удалить ${name}?`)))return;
     const r=await fetch(getURL(`/edit?func=delete&path=/${name}`));
-    r.ok?msg('Deleted'):msg('Delete failed','err');
+    r.ok?msg(pfText('Deleted', 'Удалено')):msg(pfText('Delete failed', 'Ошибка удаления'),'err');
     await flU(); scanFonts();
 }
 
 // download classic WLED fonts from github and upload to FS
 getId('dcf').onclick=async()=>{
-    if(!confirm('Download classic WLED fonts?'))return;
+    if(!confirm(pfText('Download classic WLED fonts?', 'Скачать стандартные шрифты WLED?')))return;
     ovShow(); let ok=0,fail=0;
     for(const fn of classics){
         try{
@@ -1367,9 +1374,9 @@ getId('dcf').onclick=async()=>{
             const fd=new FormData();
             fd.append('data',await r.blob(),fn);
             (await fetch(getURL('/upload'),{method:'POST',body:fd})).ok?ok++:fail++;
-        }catch(e){msg(`Failed ${fn}: ${e.message}`,'err');}
+        }catch(e){msg(pfText(`Failed ${fn}: ${e.message}`, `Ошибка ${fn}: ${e.message}`),'err');}
     }
-    ovHide(); msg('Fonts installed');
+    ovHide(); msg(pfText('Fonts installed', 'Шрифты установлены'));
     await flU(); scanFonts();
 };
 
@@ -1417,6 +1424,19 @@ function draw() {
 }
 draw();
 
+</script>
+<script data-tool-i18n>
+// AI: below section was generated by an AI
+// Apply the same saved language used by the main interface without changing it.
+(() => {
+	let ru = false;
+	try { ru = localStorage.getItem('wled.ui.language') === 'ru'; } catch (_) {}
+	if (!ru) return;
+	document.documentElement.lang = 'ru';
+	document.querySelectorAll('[data-ru]').forEach(el => { el.textContent = el.dataset.ru; });
+	document.querySelectorAll('[data-ru-placeholder]').forEach(el => { el.placeholder = el.dataset.ruPlaceholder; });
+})();
+// AI: end
 </script>
 </body>
 </html>

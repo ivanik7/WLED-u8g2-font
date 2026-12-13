@@ -108,4 +108,5 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      - run: npm test
+    # cdata-test.js temporarily modifies the web sources and generated headers.
+    - run: npm test -- --test-concurrency=1
