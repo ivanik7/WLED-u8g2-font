@@ -19,15 +19,51 @@
 			}
 			window.open(getURL("/update?revert"),"_self");
 		}
+		function getTargetRelease(info) {
+			return (info && info.release ? info.release : '') + (info && info.release_suffix ? info.release_suffix : '');
+		}
+		function findReleaseAsset(assets, tagName, targetRelease) {
+			if (!Array.isArray(assets) || !targetRelease) return null;
+			const ver = (tagName || '').replace(/^v/, '');
+			const exactSuffix = `_${ver}_${targetRelease}.bin`;
+			let asset = assets.find(a => a.name.endsWith(exactSuffix));
+			if (asset) return asset;
+			const baseVer = ver.split('-')[0];
+			if (baseVer) {
+				const baseSuffix = `_${baseVer}_${targetRelease}.bin`;
+				asset = assets.find(a => a.name.endsWith(baseSuffix));
+				if (asset) return asset;
+			}
+			const escaped = targetRelease.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+			const pattern = new RegExp(`^WLED_[^_]+_${escaped}\\.bin$`);
+			return assets.find(a => pattern.test(a.name)) || null;
+		}
+		function getDirectDownloadUrl(info, asset) {
+			if (info && info.repo && info.repo.toLowerCase() === 'wled/wled') {
+				return asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
+			}
+			return asset.browser_download_url;
+		}
+		function getAutoUpdateUrls(info, asset) {
+			if (info && info.repo && info.repo.toLowerCase() === 'wled/wled') {
+				return [asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me')];
+			}
+			const encodedName = encodeURIComponent(asset.name);
+			return [
+				`https://raw.githubusercontent.com/${info.repo}/ota-firmware/${encodedName}`,
+				`https://cdn.jsdelivr.net/gh/${info.repo}@ota-firmware/${encodedName}`
+			];
+		}
 		function GetV() {
 			// Fetch device info via JSON API instead of compiling it in
 			fetch(getURL('/json/info'))
 				.then(response => response.json())
 				.then(data => {
 					deviceInfo = data;
+					const targetRelease = getTargetRelease(data);
 					document.querySelector('.installed-version').textContent = `${data.brand} ${data.ver} (${data.vid})`;
 					const repoUrl = data.repo && data.repo !== "unknown" ? "https://github.com/" + data.repo + "/releases/latest" : null;
-					document.querySelector('.release-name').textContent = data.release;
+					document.querySelector('.release-name').textContent = targetRelease;
 					// assemble update URL and update release badge
 					if (repoUrl) {
 						const badgeUrl = "https://img.shields.io/github/release/" + data.repo + ".svg?style=flat-square";
@@ -38,13 +74,11 @@
 						fetch(`https://api.github.com/repos/${data.repo}/releases/latest`)
 							.then(r => r.json())
 							.then(gh => {
-								const ver = gh.tag_name.replace(/^v/, '');
-								const suffix = `_${ver}_${data.release}.bin`;
-								const asset = gh.assets.find(a => a.name.endsWith(suffix));
+								const asset = findReleaseAsset(gh.assets, gh.tag_name, targetRelease);
 								if (asset) {
-									const binUrl = asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
+									const binUrl = getDirectDownloadUrl(data, asset);
 									const el = document.querySelector('.release-name');
-									el.innerHTML = `<a href="${binUrl}">${data.release}</a>`;
+									el.innerHTML = `<a href="${binUrl}">${targetRelease}</a>`;
 								}
 							})
 							.catch(() => {}); // silently ignore if GitHub API unavailable
@@ -93,19 +127,28 @@
 				const ghResp = await fetch(`https://api.github.com/repos/${info.repo}/releases/latest`);
 				if (!ghResp.ok) throw new Error(`GitHub API error: ${ghResp.status}`);
 				const ghRelease = await ghResp.json();
-				const releaseVer = ghRelease.tag_name.replace(/^v/, '');
-				const assetSuffix = `_${releaseVer}_${info.release}.bin`;
-				const asset = ghRelease.assets.find(a => a.name.endsWith(assetSuffix));
+				const targetRelease = getTargetRelease(info);
+				const asset = findReleaseAsset(ghRelease.assets, ghRelease.tag_name, targetRelease);
 				if (!asset) {
 					const available = ghRelease.assets.map(a => a.name).join(', ');
-					status.textContent = `Firmware not found (*${assetSuffix}). Available: ${available}`;
+					status.textContent = `Firmware not found (*_${targetRelease}.bin). Available: ${available}`;
 					btn.disabled = false;
 					return;
 				}
 				status.textContent = `Downloading ${asset.name} (${Math.round(asset.size/1024)} KB)...`;
-				const fwUrl = asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
-				const fwResp = await fetch(fwUrl);
-				if (!fwResp.ok) throw new Error(`Download failed: ${fwResp.status}`);
+				const urls = getAutoUpdateUrls(info, asset);
+				let fwResp = null;
+				let lastErr = 'Download failed';
+				for (const fwUrl of urls) {
+					try {
+						const resp = await fetch(fwUrl);
+						if (resp.ok) { fwResp = resp; break; }
+						lastErr = `Download failed: ${resp.status}`;
+					} catch (err) {
+						lastErr = err.message || 'Network error';
+					}
+				}
+				if (!fwResp) throw new Error(lastErr);
 				const blob = await fwResp.blob();
 				const file = new File([blob], asset.name, {type: 'application/octet-stream'});
 				const dt = new DataTransfer();
@@ -138,7 +181,7 @@
 		Release: <span class="sip release-name">Loading...</span><br>
 		<span id="Norelease-download">Latest release: Checking...<br></span>
 		<span id="release-download" class="hide">
-		Latest version: <a class="release-repo" href="https://github.com/wled/WLED/releases/latest" target="_blank" rel="noopener noreferrer"
+		Latest version: <a class="release-repo" href="https://github.com/ivanik7/WLED-u8g2-font/releases/latest" target="_blank" rel="noopener noreferrer"
 		style="vertical-align: text-bottom; display: inline-flex;">
 		<img class="release-badge" alt="View latest"></a><br>
 		<button type="button" id="autoUpdBtn" onclick="autoUpdate()">Auto update</button>

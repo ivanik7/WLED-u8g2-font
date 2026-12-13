@@ -94,13 +94,20 @@ def has_def(cppdefs, name):
     return False
 
 
+DEFAULT_WLED_REPO = "ivanik7/WLED-u8g2-font"
+
 def add_wled_metadata_flags(env, node):    
     cdefs = env["CPPDEFINES"].copy()
 
     if not has_def(cdefs, "WLED_REPO"):
-        repo = get_github_repo()
+        repo = get_github_repo() or DEFAULT_WLED_REPO
         if repo:
             cdefs.append(("WLED_REPO", f"\\\"{repo}\\\""))
+
+    if not has_def(cdefs, "WLED_RELEASE_SUFFIX"):
+        suffix = env.GetProjectOption("custom_release_suffix", "")
+        if suffix:
+            cdefs.append(("WLED_RELEASE_SUFFIX", f"\\\"{suffix}\\\""))
 
     cdefs.append(("WLED_VERSION", WLED_VERSION))
 
