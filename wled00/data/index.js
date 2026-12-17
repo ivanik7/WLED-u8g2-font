@@ -2179,7 +2179,8 @@ function makePUtil()
 	p.innerHTML = `<div class="presin expanded">${makeP(0)}</div>`;
 	let pTx = gId('p0txt');
 	pTx.focus();
-	pTx.value = eJson.find((o)=>{return o.id==selectedFx}).name;
+	const name = eJson.find(o => o.id == selectedFx).name;
+	pTx.value = window.wledTranslate ? window.wledTranslate(name) : name;
 	pTx.select();
 	p.scrollIntoView({
 		behavior: 'smooth',

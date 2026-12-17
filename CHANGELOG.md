@@ -1,5 +1,11 @@
 ## WLED changelog
 
+#### 16.0.2 — Build 2612170
+- Add 20 winter effects for strips and matrices, including sparse LED curtains.
+- Extend Russian localization to settings and web tools using a shared compressed dictionary.
+- Fix snow distribution and two-row rendering in Winter Forest.
+- Test animation on short strips, single columns and rectangular panels. Check UI rebuilds by file modification time.
+
 #### Build 2410270
 -   WLED 0.15.0-b7 release
 -   Re-license the WLED project from MIT to EUPL (#4194 by @Aircoookie)
