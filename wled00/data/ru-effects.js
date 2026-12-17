@@ -85,6 +85,26 @@ Living Tree|Живая ёлочка
 Winter Forest|Зимний лес
 Frost Window|Морозное окно
 Christmas Bauble|Новогодний шар
+Snow Squall|Метель
+Dripping Icicles|Звонкие сосульки
+Aurora Lake|Сияние над озером
+Ice Crystal|Ледяной кристалл
+Alpine Dawn|Рассвет в горах
+Snow Village|Снежная деревня
+Snow Drifts|Снежные волны
+Winter Train|Зимний поезд
+Sleigh Bells Trail|След саней
+Polar Beacons|Полярные маяки
+Frost Sparks|Искры инея
+Festive Garland|Праздничная гирлянда
+Candy Cane Twist|Карамельная спираль
+Gift Parade|Парад подарков
+Nordic Knit|Северный узор
+Swinging Bells|Качание колоколов
+December Comets|Декабрьские кометы
+Midnight Fireworks|Полуночный салют
+Sky Lanterns|Небесные фонарики
+Midnight Chimes|Новогодние куранты
 Loading|Загрузка
 Matripix|Матричные пиксели
 Matrix|Матрица
