@@ -32,22 +32,28 @@ int main() {
  bool changes=false;
  for(int y=0;y<16;y++)for(int x=0;x<12;x++) changes |= LivingTree::treePixel(12,16,x,y,0,0,200,true)!=LivingTree::treePixel(12,16,x,y,1500,0,200,true);
  assert(changes);
- // Snow drift: builds up while it snows, stays within 1/5 of the height, melts away when snow stops.
+ // Snow drift & branch snow: builds up on both ground and boughs while it snows, melts away when snow stops.
  {
   const int W=30,H=13;
-  alignas(float) static uint8_t st[8+W*sizeof(float)+64] = {};
+  alignas(float) static uint8_t st[8+W*2*sizeof(float)+64] = {};
   assert(sizeof(st)==LivingTree::driftStateSize(W));
   const float* pile=reinterpret_cast<const float*>(st+8);
-  auto total=[&]{float s=0;for(int x=0;x<W;x++)s+=pile[x];return s;};
+  const float* canopy=pile+W;
+  auto totalPile=[&]{float s=0;for(int x=0;x<W;x++)s+=pile[x];return s;};
+  auto totalCanopy=[&]{float s=0;for(int x=0;x<W;x++)s+=canopy[x];return s;};
   auto noop=[&](int x,int y,uint32_t c){assert(x>=0&&x<W&&y>=0&&y<H);assert(c<=0xffffff);};
   uint32_t t=0;
   for(int f=0;f<40*180;f++,t+=25) LivingTree::renderDrift(W,H,t,128,255,0,210,true,true,st,noop); // 3 min of heavy snow
-  const float built=total();
-  assert(built>3.f);
+  const float built=totalPile();
+  const float builtCanopy=totalCanopy();
+  assert(built>2.f);
+  assert(builtCanopy>1.f);
   for(int x=0;x<W;x++) assert(pile[x]>=0.f && pile[x]<=LivingTree::driftMax(H)+1e-3f);
+  for(int x=0;x<W;x++) assert(canopy[x]>=0.f && canopy[x]<=1.f+1e-3f);
   for(int f=0;f<40*600;f++,t+=25) LivingTree::renderDrift(W,H,t,128,255,0,210,false,true,st,noop); // 10 min, snow off
-  assert(total()==0.f);
-  printf("drift: built %.1f rows of snow across %d columns, fully melted after snow stopped\n",built,W);
+  assert(totalPile()==0.f);
+  assert(totalCanopy()==0.f);
+  printf("drift: built %.1f ground rows & %.1f branch snow across %d columns, fully melted after snow stopped\n",built,builtCanopy,W);
  }
  printf("PASS: %u frames; 10 geometries; 3 styles; bounds, clock wrap, silhouette, animation\n",frames);
 }

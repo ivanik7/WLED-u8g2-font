@@ -1,5 +1,11 @@
 ## WLED changelog
 
+### build 2612202
+#### 16.0.5 — Build 2612202
+- Living Tree and Winter Forest: falling snow now settles on exposed tree boughs instead of passing through the trees, with gentle melting and starry night skies.
+- Overhauled all 20 Winter scenes plus Frost Window and Christmas Bauble for richer color, motion, and detail across 1D strips, compact/portrait matrices, and multi-window layouts.
+- Serve `/ru.js` with explicit `charset=utf-8` to prevent mojibake in Russian UI after settings redirects.
+
 #### 16.0.4 — Build 2612201
 - Keep the installed board and firmware variant when updating from the built-in web page.
 - Fetch matching release files from the OTA mirror and check GitHub's SHA-256 digest before upload.
