@@ -1,5 +1,9 @@
 ## WLED changelog
 
+### build 2612204
+#### 16.0.7 — Build 2612204
+- Added new `Father Frost` («Дед Мороз», effect 244) scene across all formats (1D strips, 10×10, 12×16, and wide/multi-window matrices): classic red coat, waving left mitten, tapping icy magic staff with cyan-gold spark bursts, blinking eyes, aurora night sky, snowy hills, and falling snow.
+
 ### build 2612203
 #### 16.0.6 — Build 2612203
 - Living Tree: removed periodic disappearing/regrowing of the tree in style 2; the tree now always remains visible while style 2 smoothly cycles snowfall buildup and thaw so snow refreshes periodically on branches and drifts.

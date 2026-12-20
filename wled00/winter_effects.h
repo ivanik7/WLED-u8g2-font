@@ -804,6 +804,133 @@ inline uint32_t pixel(Scene scene, int u, int v, int x, int y, int t, bool line)
       return c;
     }
 
+    case FatherFrost: {
+      // Living Father Frost (Ded Moroz) in classic red coat: waving left hand in white mitten,
+      // tapping magic icy staff with cyan-gold burst, blinking eyes, aurora sky & snowfall!
+      const int staffPhase = uint8_t(t * 2);
+      if (line) {
+        // 1D strip mode: rich festive red-white-gold coat glow + periodic icy staff bursts
+        const int wave = ridge(dist(u - t * 2), 3);
+        const int trim = ridge(dist(u * 2 + t * 3 + 64), 5);
+        uint32_t c = add(0x0a0d24, shade(0xe4162c, unsigned(wave)));
+        c = add(c, shade(gold, unsigned(trim) * 2 / 3));
+        if (staffPhase >= 48 && staffPhase < 128) {
+          const int bAge = staffPhase - 48;
+          const int rad = (bAge * 120) / 80;
+          const int fade = (80 - bAge) * 255 / 80;
+          const int burst = ridge(mag(a - rad), 7);
+          c = add(c, shade((bAge & 8) ? 0xffe870 : 0x58ecff, unsigned((burst * fade) >> 8)));
+        }
+        return c;
+      }
+      // 1. Rich twilight winter sky gradient + flowing aurora ribbon + snowy hills + stars + snow
+      uint32_t c = rgb(7 + (v >> 5), 14 + (v >> 4), 40 + (v >> 3));
+      const int aurY = 54 + (sin8(u + t * 2) >> 3) + (sin8(u * 2 - t) >> 4);
+      const int aur = ridge(v - aurY, 5);
+      const uint32_t aurCol = mix(0x10c880, 0x2890ff, (sin8(u + t) + 128));
+      c = add(c, shade(aurCol, unsigned(aur) * 5 / 12));
+      const int hillY = 192 + (sin8(u * 2 + 40) >> 4);
+      if (v >= hillY && v < 232) c = mix(0x1a3868, 0x4878b0, ridge(v - hillY, 10));
+      const int sh = noiseByte(unsigned(x) * 73u + unsigned(y) * 199u + 7u);
+      if (v < 150 && (sh & 15) == 0) {
+        c = add(c, shade((sh & 16) ? 0xffe8a0 : snowWhite, unsigned(ridge(dist(t * 2 + sh), 4)) * 2 / 3));
+      }
+      if (v < 232) c = add(c, shade(0xd8eeff, unsigned(ridge(dist(v - t * 2 - colSeed), 14))));
+      if (v >= 232) return mix(0x90c0ec, 0xf2f8ff, 165 + (sin8(u * 2 + t) >> 2));
+
+      // 2. Character palette (classic bright red coat, white fur, golden sash)
+      const int cx = 126;
+      const int dx = u - cx;
+      const int adx = mag(dx);
+      constexpr uint32_t coatMain = 0xe4162c, coatShade = 0x9c0c1e;
+      constexpr uint32_t fur = 0xf4f9ff, furShade = 0xbed8f4;
+      constexpr uint32_t skin = 0xffc092, cheek = 0xff7870;
+
+      // 3. Right side: magic icy staff tapping rhythmically + cyan/gold spark burst
+      const int liftWave = staffPhase < 48 ? sin8(staffPhase * 5) : 0;
+      const int tapLift = liftWave > 0 ? -(liftWave >> 3) : 0;
+      const int burstAge = (staffPhase >= 48 && staffPhase < 128) ? (staffPhase - 48) : -1;
+      const int staffX = 228;
+      const int staffTop = 54 + tapLift;
+      const int crystalDist = mag(u - staffX) + mag(v - staffTop);
+      if (crystalDist < 48) {
+        const int pulse = 185 + ((sin8(t * 5) + 128) * 70 >> 8);
+        const uint32_t glowCol = mix(0x40e8ff, 0xffe870, (sin8(t * 3 + crystalDist * 2) + 128));
+        c = add(c, shade(glowCol, unsigned((ridge(crystalDist, 6) * pulse) >> 8)));
+      }
+      if (burstAge >= 0) {
+        const int targetR = (burstAge * 85) / 80 + 14;
+        const int fade = (80 - burstAge) * 255 / 80;
+        const int bRing = ridge(crystalDist - targetR, 7);
+        c = add(c, shade((burstAge & 8) ? gold : 0x60f0ff, unsigned((bRing * fade) >> 8)));
+      }
+      if (v >= staffTop + 12 && v < 232 + tapLift && mag(u - staffX) <= 14) {
+        return (v & 32) ? 0x80ccff : 0xdcf4ff;
+      }
+      if (crystalDist <= 20) return crystalDist <= 10 ? 0xffffff : 0x60ecff;
+
+      // 4. Left side: friendly waving arm in red sleeve + white mitten
+      const int waveY = 112 - ((sin8(t * 4) * 32) >> 7);
+      const int handX = 24 + (sin8(t * 4 + 32) >> 4);
+      if (u >= handX - 16 && u <= cx - 36) {
+        const int shoulderX = cx - 42, shoulderY = 142;
+        const int span = shoulderX - handX;
+        const int prog = span > 0 ? ((shoulderX - u) * 256) / span : 256;
+        const int armY = shoulderY + (((waveY - shoulderY) * prog) >> 8);
+        if (mag(v - armY) <= 15) return (u <= handX + 15) ? fur : coatMain;
+      }
+
+      // 5. Hat with swaying pom-pom & white fur brim
+      if (v >= 14 && v < 68) {
+        const int pomX = cx - 24 + (sin8(t * 2) >> 5);
+        if (mag(u - pomX) + mag(v - 20) <= 17) return fur;
+        if (v >= 48 && v < 68 && adx <= 50) return (v >= 60) ? furShade : fur;
+        if (v >= 20 && v < 48) {
+          const int hw = 16 + ((v - 20) * 32) / 28;
+          const int tilt = (48 - v) / 2;
+          if (mag(dx + tilt / 2) <= hw) return (dx > hw - 12) ? coatShade : coatMain;
+        }
+      }
+
+      // 6. Fluffy swaying white beard (in front of coat)
+      if (v >= 98 && v < 164) {
+        const int sway = ((v - 98) * sin8(t * 2)) >> 11;
+        const int bw = 46 - ((v - 98) * 30) / 66;
+        if (mag(dx - sway) <= bw) {
+          if (v >= 100 && v <= 110 && adx <= 10) return 0xff3048;
+          return (mag(dx - sway) > bw - 10 || v > 150) ? furShade : fur;
+        }
+      }
+
+      // 7. Face with symmetric blinking eyes, rosy nose & cheeks
+      if (v >= 66 && v < 102 && adx <= 42) {
+        const bool blink = (uint8_t(t * 2) > 240);
+        if (mag(v - 78) <= 9 && mag(adx - 20) <= 9) return blink ? 0xc07858 : 0x0e1630;
+        if (mag(v - 92) <= 9 && adx <= 10) return 0xff3048;
+        if (mag(v - 94) <= 8 && mag(adx - 30) <= 10) return cheek;
+        return skin;
+      }
+
+      // 8. Boots
+      if (v >= 218 && v < 232 && (mag(dx + 24) <= 16 || mag(dx - 24) <= 16)) return 0x2e1a14;
+
+      // 9. Flared red coat body with golden sash, white fur trim & right arm holding staff
+      if (v >= 126 && v < 222) {
+        const int halfW = 42 + ((v - 126) * 30) / 96;
+        if (dx > 34 && dx <= 106) {
+          const int armY = 148 + ((dx - 34) * (tapLift - 6)) / 72;
+          if (mag(v - armY) <= 14) return (dx > 84) ? fur : coatMain;
+        }
+        if (adx <= halfW) {
+          if (v >= 204) return fur;
+          if (v >= 172 && v <= 186) return adx <= 12 ? 0xfff098 : gold;
+          if (adx <= 11) return fur;
+          return (adx > halfW - 12) ? coatShade : coatMain;
+        }
+      }
+      return c;
+    }
+
     default: return 0;
   }
 }
@@ -817,7 +944,8 @@ void render(int w, int h, uint32_t now, uint8_t speed, uint8_t intensity, Scene 
   const unsigned level = 64 + intensity * 192u / 255;
   const bool line = w < 4 || h < 4;
   const int nx = line && h > w ? h : w;
-  const int du = 65536 * ((nx + 47) / 48) / nx;
+  const int xTiles = (!line && scene == FatherFrost && w >= h * 2) ? (w + h / 2) / h : ((nx + 47) / 48);
+  const int du = 65536 * xTiles / nx;
   const int dv = 65536 * ((h + 31) / 32) / h;
   for (int y = 0; y < h; ++y) {
     const int v = ((y * dv + dv / 2) >> 8) & 255;

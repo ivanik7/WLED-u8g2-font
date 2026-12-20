@@ -20,4 +20,5 @@ WINTER_MODE(Comets, "December Comets")
 WINTER_MODE(Fireworks, "Midnight Fireworks")
 WINTER_MODE(Lanterns, "Sky Lanterns")
 WINTER_MODE(Clock, "Midnight Chimes")
+WINTER_MODE(FatherFrost, "Father Frost")
 // AI: end
