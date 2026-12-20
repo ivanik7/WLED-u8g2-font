@@ -27,6 +27,7 @@ typedef struct {
     char release_name[WLED_RELEASE_NAME_MAX_LEN]; // Release name (null-terminated)    
     uint32_t hash;               // Structure sanity check
     uint8_t safe_update_version[3]; // Indicates version it's known to be safe to install this update from: major, minor, patch
+    char release_suffix[16]; // v3 appends the variant without moving any legacy fields
 } __attribute__((packed)) wled_metadata_t;
 
 

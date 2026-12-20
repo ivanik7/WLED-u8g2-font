@@ -150,6 +150,16 @@ WLED Software Update|Обновление прошивки WLED
 Latest release:|Последний выпуск:
 Checking...|Проверка…
 Auto update|Автообновление
+Checking GitHub for latest release...|Проверка последнего релиза на GitHub…
+No newer stable version.|Более новой стабильной версии нет.
+Downloading and verifying firmware...|Загрузка и проверка прошивки…
+Uploading firmware...|Передача прошивки на контроллер…
+No matching firmware for this board and variant.|Для этой платы и варианта сборки нет подходящей прошивки.
+Missing board or firmware variant.|Не удалось определить плату или вариант сборки.
+Cannot verify the firmware checksum.|Не удалось проверить контрольную сумму прошивки.
+Incorrect firmware size.|Размер прошивки не совпадает.
+Cannot attach firmware.|Не удалось прикрепить прошивку.
+No stable release found.|Стабильный релиз не найден.
 Manual upload|Ручная загрузка
 Ignore firmware validation|Игнорировать проверку прошивки
 Revert update|Откатить обновление

@@ -1,5 +1,10 @@
 ## WLED changelog
 
+#### 16.0.4 — Build 2612201
+- Keep the installed board and firmware variant when updating from the built-in web page.
+- Fetch matching release files from the OTA mirror and check GitHub's SHA-256 digest before upload.
+- Keep the legacy board name for the first manual upgrade from 16.0.3.
+
 #### 16.0.3 — Build 2612200
 - Recover WiFi after brief outages and unsuccessful scans. Add optional network locking and report the last reconnect trigger.
 - Check the gateway by default on ESP8266. Count only completed probes after a successful reply and never reboot on ICMP failure alone.

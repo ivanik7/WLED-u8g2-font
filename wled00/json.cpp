@@ -736,6 +736,7 @@ void serializeInfo(JsonObject root)
   root[F("vid")] = VERSION;
   root[F("cn")] = F(WLED_CODENAME);
   root[F("release")] = releaseString;
+  root[F("release_suffix")] = WLED_BUILD_DESCRIPTION.release_suffix;
   root[F("repo")] = repoString;
   root[F("deviceId")] = getDeviceId();
 

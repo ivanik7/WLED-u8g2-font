@@ -54,10 +54,11 @@ jobs:
       with:
         node-version-file: '.nvmrc'
         cache: 'npm'
-    - run: |
-        npm ci
-        VERSION=`date +%y%m%d0`
-        sed -i -r -e "s/define VERSION .+/define VERSION $VERSION/" wled00/wled.h
+    - name: Build web UI
+      run: npm ci && npm run build
+    - name: Set daily build number for development builds
+      if: inputs.release == false
+      run: sed -i -r "s/define VERSION .+/define VERSION $(date +%y%m%d0)/" wled00/wled.h
     - name: Cache PlatformIO
       uses: actions/cache@v4
       with:
