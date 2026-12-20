@@ -21,7 +21,38 @@ static Frame draw(Winter::Scene scene, int w, int h, uint32_t t, int speed = 128
   return frame;
 }
 
+// Uneven windows need independent horizons even when configured right to left.
+// Test the actual segment sizes and reject a return to one-column fir trees.
+static void checkWindows() {
+  struct Panel { int xOffset, yOffset, width, height; };
+  std::vector<Panel> panels{{19,0,11,13}, {11,0,8,12}, {0,0,11,13}};
+  assert(HolidaySnow::separateWindows(panels, 30, 13));
+  for (auto panel : panels) {
+    const int w = panel.width, h = panel.height;
+    for (unsigned ms = 0; ms < 12000; ms += 250) {
+      int rows[13] = {}, ground = 0, banks = 0;
+      HolidayEffects::render(w, h, ms, 128, 0, [&](int x, int y, uint32_t c) {
+        assert(x >= 0 && x < w && y >= 0 && y < h);
+        if (y == h-1 && c == 0x91b8de) ground++;
+        if (y == h-2 && c == 0xcfe3fc) banks++;
+        if (((c >> 8) & 255) > 100 && (c >> 16) < 60) rows[y]++;
+      });
+      assert(ground == w && banks > 0 && banks < w);
+      int wide = 0;
+      for (int n : rows) if (n >= 3) wide++;
+      assert(wide >= 3);
+    }
+  }
+  panels[1].height = 13;
+  assert(!HolidaySnow::separateWindows(panels, 30, 13));
+  panels[1] = {10,0,8,12};
+  assert(!HolidaySnow::separateWindows(panels, 30, 13));
+  assert(HolidaySnow::column(8, 3, HolidaySnow::wind(8, 3.f)) > 3);
+  assert(HolidaySnow::column(8, 3, HolidaySnow::wind(8, 9.f)) < 3);
+}
+
 int main() {
+  checkWindows();
   std::set<Frame> scenes;
   const int sizes[][2] = {{0,0},{1,1},{2,2},{3,8},{4,4},{10,10},{1,100},{10,1},{150,1},{2048,1},{7,11},{12,16},{16,16},{30,13},{64,32},{512,2}};
   for (int i = 0; i < Winter::Count; ++i) {

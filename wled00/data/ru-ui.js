@@ -180,6 +180,8 @@ Always|Всегда
 Never (not recommended)|Никогда (не рекомендуется)
 AP IP:|IP точки доступа:
 Not active|Неактивна
+Stop automatic scans and keep the connected network until reboot|После подключения не сканировать и не менять сеть до перезагрузки
+Ping the gateway and reconnect after two missed replies|Проверять шлюз через ping и переподключаться после двух пропущенных ответов
 WiFi Power|Питание Wi‑Fi
 Disable WiFi sleep:|Отключить энергосбережение Wi‑Fi:
 Max. TX power:|Максимальная мощность передачи:
@@ -736,6 +738,10 @@ No. of Panels:|Количество панелей:
 Debug|Отладка
 Build|Сборка
 Signal strength|Уровень сигнала
+Last reconnect|Последнее переподключение
+Connection lost|Связь потеряна
+Gateway ping failed|Шлюз не ответил на ping
+Reconnect requested|По запросу прошивки
 Uptime|Время работы
 Time|Время
 Free heap|Свободная память

@@ -19,6 +19,7 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
   //WIFI SETTINGS
   if (subPage == SUBPAGE_WIFI)
   {
+    if (!request->hasArg(F("CS0"))) return; // always keep a primary WiFi slot
     unsigned cnt = 0;
     for (size_t n = 0; n < WLED_MAX_WIFI_COUNT; n++) {
       char cs[4] = "CS"; cs[2] = 48+n; cs[3] = 0; //client SSID
@@ -40,6 +41,7 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
 
         strlcpy(multiWiFi[n].clientSSID, request->arg(cs).c_str(), 33);
         if (strlen(oldSSID) == 0 || strncmp(multiWiFi[n].clientSSID, oldSSID, 32) != 0) {
+          if (n == (size_t)lastConnectedWiFi) lastConnectedWiFi = -1;
           forceReconnect = true;
         }
         if (!isAsterisksOnly(request->arg(pw).c_str(), 65)) {
@@ -91,6 +93,11 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
     }
     // remove unused
     if (cnt < multiWiFi.size()) {
+      if (lastConnectedWiFi >= (int)cnt) lastConnectedWiFi = -1;
+      if (selectedWiFi >= (int)cnt) {
+        selectedWiFi = 0;
+        forceReconnect = true;
+      }
       cnt = multiWiFi.size() - cnt;
       while (cnt--) multiWiFi.pop_back();
       multiWiFi.shrink_to_fit(); // release memory
@@ -123,6 +130,10 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
 
     force802_3g = request->hasArg(F("FG"));
     noWifiSleep = request->hasArg(F("WS"));
+    lockWiFiAfterConnect = request->hasArg(F("WL"));
+#ifdef ESP8266
+    gatewayPingEnabled = request->hasArg(F("GP"));
+#endif
 
     #ifndef WLED_DISABLE_ESPNOW
     bool oldESPNow = enableESPNow;

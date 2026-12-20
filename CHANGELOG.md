@@ -1,5 +1,12 @@
 ## WLED changelog
 
+#### 16.0.3 — Build 2612200
+- Recover WiFi after brief outages and unsuccessful scans. Add optional network locking and report the last reconnect trigger.
+- Check the gateway by default on ESP8266. Count only completed probes after a successful reply and never reboot on ICMP failure alone.
+- Keep the initialized LED controller and WiFi connection during low-memory recovery.
+- Adapt Living Tree and Winter Forest to uneven window heights, broaden small firs and add wind and snowbanks.
+- Restore the lean ESP-01 1 MB release image without OTA.
+
 #### 16.0.2 — Build 2612170
 - Add 20 winter effects for strips and matrices, including sparse LED curtains.
 - Extend Russian localization to settings and web tools using a shared compressed dictionary.

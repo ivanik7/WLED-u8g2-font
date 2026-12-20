@@ -270,6 +270,8 @@ static void parseWiFiCommand(char* rpcData) {
   sendImprovStateResponse(0x03); //provisioning
   improvActive = 2;
 
+  lastConnectedWiFi = -1; // provisioning replaces the previous selection
+  selectedWiFi = 0;
   forceReconnect = true;
   serializeConfigToFS();
 }

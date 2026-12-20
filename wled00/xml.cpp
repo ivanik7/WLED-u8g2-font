@@ -275,6 +275,12 @@ void getSettingsJS(byte subPage, Print& settingsScript)
     #endif
     printSetFormCheckbox(settingsScript,PSTR("FG"),force802_3g);
     printSetFormCheckbox(settingsScript,PSTR("WS"),noWifiSleep);
+    printSetFormCheckbox(settingsScript,PSTR("WL"),lockWiFiAfterConnect);
+    #ifdef ESP8266
+    printSetFormCheckbox(settingsScript,PSTR("GP"),gatewayPingEnabled);
+    #else
+    settingsScript.print(F("gId('gatewayPing').style.display='none';"));
+    #endif
 
     #ifndef WLED_DISABLE_ESPNOW
     printSetFormCheckbox(settingsScript,PSTR("RE"),enableESPNow);

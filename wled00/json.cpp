@@ -845,6 +845,7 @@ void serializeInfo(JsonObject root)
   wifi_info[F("signal")] = getSignalQuality(qrssi);
   wifi_info[F("channel")] = WiFi.channel();
   wifi_info[F("ap")] = apActive;
+  wifi_info[F("reconnect")] = static_cast<uint8_t>(lastReconnectReason);
 
   JsonObject fs_info = root.createNestedObject("fs");
   fs_info["u"] = fsBytesUsed / 1000;
@@ -1085,11 +1086,7 @@ void serializeNetworks(JsonObject root)
     node[F("enc")]     = WiFi.encryptionType(i);
   }
 
-  WiFi.scanDelete();
-
-  if (WiFi.scanComplete() == WIFI_SCAN_FAILED) {
-    WiFi.scanNetworks(true);
-  }
+  WiFi.scanDelete(); // a new manual request starts its own scan, without background prefetch
 }
 
 void serializeNodes(JsonObject root)

@@ -7,7 +7,7 @@
 #include "../wled00/living_tree.h"
 int main() {
  unsigned frames=0;
- for (auto size : {std::pair<int,int>{1,1},{2,2},{4,4},{10,10},{12,16},{16,12},{24,32},{64,16}}) {
+ for (auto size : {std::pair<int,int>{1,1},{2,2},{4,4},{8,12},{11,13},{10,10},{12,16},{16,12},{24,32},{64,16}}) {
   for (int style=0;style<3;style++) for (uint32_t t : {0u,2000u,8000u,0xffffff00u}) {
    unsigned count=0;
    LivingTree::render(size.first,size.second,t,128,100,style,210,true,true,[&](int x,int y,uint32_t c){assert(x>=0&&x<size.first&&y>=0&&y<size.second);assert(c<=0xffffff);count++;});
@@ -35,7 +35,7 @@ int main() {
  // Snow drift: builds up while it snows, stays within 1/5 of the height, melts away when snow stops.
  {
   const int W=30,H=13;
-  static uint8_t st[8+W*sizeof(float)+64] = {};
+  alignas(float) static uint8_t st[8+W*sizeof(float)+64] = {};
   assert(sizeof(st)==LivingTree::driftStateSize(W));
   const float* pile=reinterpret_cast<const float*>(st+8);
   auto total=[&]{float s=0;for(int x=0;x<W;x++)s+=pile[x];return s;};
@@ -49,7 +49,7 @@ int main() {
   assert(total()==0.f);
   printf("drift: built %.1f rows of snow across %d columns, fully melted after snow stopped\n",built,W);
  }
- printf("PASS: %u frames; 8 geometries; 3 styles; bounds, clock wrap, silhouette, animation\n",frames);
+ printf("PASS: %u frames; 10 geometries; 3 styles; bounds, clock wrap, silhouette, animation\n",frames);
 }
 #else
 int main(){fputs("FAIL: Living Tree renderer is missing\n",stderr);return 1;}

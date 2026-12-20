@@ -103,6 +103,7 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
         CJSON(nGW[i], gw[i]);
         CJSON(nSN[i], sn[i]);
       }
+      if (n == (size_t)lastConnectedWiFi && ssid[0] && strcmp(multiWiFi[n].clientSSID, ssid)) lastConnectedWiFi = -1;
       if (strlen(ssid) > 0) strlcpy(multiWiFi[n].clientSSID, ssid, 33); // this will keep old SSID intact if not present in JSON
       if (strlen(pass) > 0) strlcpy(multiWiFi[n].clientPass, pass, 65); // this will keep old password intact if not present in JSON
       if (strlen(bssid) > 0) fillStr2MAC(multiWiFi[n].bssid, bssid);
@@ -157,7 +158,10 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
 
   JsonObject wifi = doc[F("wifi")];
   noWifiSleep = !(wifi[F("sleep")] | !noWifiSleep); // inverted
-  //noWifiSleep = !noWifiSleep;
+  CJSON(lockWiFiAfterConnect, wifi[F("lock-network")]);
+#ifdef ESP8266
+  CJSON(gatewayPingEnabled, wifi[F("gateway-ping")]);
+#endif
   CJSON(force802_3g, wifi[F("phy")]); //force phy mode g?
 #ifdef ARDUINO_ARCH_ESP32
   CJSON(txPower, wifi[F("txpwr")]);
@@ -908,6 +912,10 @@ void serializeConfig(JsonObject root) {
 
   JsonObject wifi = root.createNestedObject(F("wifi"));
   wifi[F("sleep")] = !noWifiSleep;
+  wifi[F("lock-network")] = lockWiFiAfterConnect;
+#ifdef ESP8266
+  wifi[F("gateway-ping")] = gatewayPingEnabled;
+#endif
   wifi[F("phy")] = force802_3g;
 #ifdef ARDUINO_ARCH_ESP32
   wifi[F("txpwr")] = txPower;
