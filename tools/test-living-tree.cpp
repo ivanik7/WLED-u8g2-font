@@ -20,13 +20,15 @@ int main() {
  // Compact matrices need a broad skirt, with a one-pixel side margin.
  for (auto size : {std::pair<int,int>{10,10},{12,16}}) {
   for (int style=0;style<3;style++) {
-   int bottom=0,above=0;
-   for(int x=0;x<size.first;x++) {
-    bottom += LivingTree::treePixel(size.first,size.second,x,size.second-3,3000,style,210,true)!=0;
-    above += LivingTree::treePixel(size.first,size.second,x,size.second-4,3000,style,210,true)!=0;
+   for (uint32_t ts : {0u, 100u, 3000u, 12000u, 25000u}) {
+    int bottom=0,above=0;
+    for(int x=0;x<size.first;x++) {
+     bottom += LivingTree::treePixel(size.first,size.second,x,size.second-3,ts,style,210,true)!=0;
+     above += LivingTree::treePixel(size.first,size.second,x,size.second-4,ts,style,210,true)!=0;
+    }
+    assert(bottom==size.first-2);
+    assert(above>=size.first-4);
    }
-   assert(bottom==size.first-2);
-   assert(above>=size.first-4);
   }
  }
  bool changes=false;
@@ -54,6 +56,14 @@ int main() {
   assert(totalPile()==0.f);
   assert(totalCanopy()==0.f);
   printf("drift: built %.1f ground rows & %.1f branch snow across %d columns, fully melted after snow stopped\n",built,builtCanopy,W);
+  // Style 2: snow cycles buildup (0..24s) then gentle thaw (24..36s) while the tree stays visible.
+  t=0;
+  for(int f=0;f<40*23;f++,t+=25) LivingTree::renderDrift(W,H,t,128,255,2,210,true,true,st,noop);
+  const float peakPile=totalPile(), peakCanopy=totalCanopy();
+  assert(peakPile>1.f && peakCanopy>0.5f);
+  for(int f=0;f<40*12;f++,t+=25) LivingTree::renderDrift(W,H,t,128,255,2,210,true,true,st,noop);
+  assert(totalPile()<peakPile*0.25f && totalCanopy()<peakCanopy*0.35f);
+  printf("style 2 snow cycle: peak=(%.1f, %.1f) -> thawed=(%.1f, %.1f)\n",peakPile,peakCanopy,totalPile(),totalCanopy());
  }
  printf("PASS: %u frames; 10 geometries; 3 styles; bounds, clock wrap, silhouette, animation\n",frames);
 }

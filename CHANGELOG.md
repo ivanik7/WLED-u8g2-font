@@ -1,5 +1,9 @@
 ## WLED changelog
 
+### build 2612203
+#### 16.0.6 — Build 2612203
+- Living Tree: removed periodic disappearing/regrowing of the tree in style 2; the tree now always remains visible while style 2 smoothly cycles snowfall buildup and thaw so snow refreshes periodically on branches and drifts.
+
 ### build 2612202
 #### 16.0.5 — Build 2612202
 - Living Tree and Winter Forest: falling snow now settles on exposed tree boughs instead of passing through the trees, with gentle melting and starry night skies.

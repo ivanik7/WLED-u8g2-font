@@ -86,7 +86,7 @@ inline uint32_t treePixel(int w,int h,int x,int y,uint32_t ms,uint8_t style,uint
  if(w<4||h<4)return x==w/2?rgb(8,140,28):0;
  const float t=(ms%120000)/1000.f, cx=(w-1)*.5f;
  const int top=h/8>1?h/8:1, base=h-3;
- const float grow=style==2?fminf(1.f,.08f+fmodf(t,12.f)/2.5f):1.f;
+ const float grow=1.f; // Tree always stays visible; style==2 cycles snow accumulation & thaw instead.
  // Centered golden star at the crown (symmetric 2px on even widths, 1px/5px on odd/large).
  const int starY=top-1;
  const bool isStarCore=(w%2==0)?(fabsf(x-cx)<=.6f && y==starY):(x==w/2 && y==starY);
@@ -125,9 +125,9 @@ inline uint32_t treePixel(int w,int h,int x,int y,uint32_t ms,uint8_t style,uint
   // Diagonal draped garland swag
   const int diag=(x+y*2+100)%5;
   if(diag==0 && dx<=innerLim) {
-   const float phase=style==1?(t*3.2f-y*.65f-x*.35f):(t*1.7f+y*1.9f+x*.7f);
-   const float v=style==1?(.45f+.55f*(.5f+.5f*WLED_FX_SIN(phase))):(.60f+.40f*(.5f+.5f*WLED_FX_SIN(phase)));
-   const uint32_t gc=warmColors[(y+x)%4];
+   const float phase=style==1?(t*3.2f-y*.65f-x*.35f):(style==2?(t*2.4f+y*1.2f-x*.85f):(t*1.7f+y*1.9f+x*.7f));
+   const float v=style==0?(.60f+.40f*(.5f+.5f*WLED_FX_SIN(phase))):(.45f+.55f*(.5f+.5f*WLED_FX_SIN(phase)));
+   const uint32_t gc=warmColors[(y+x+(style==2?int(t*.5f):0))%4];
    c=dim(gc, v*lscale);
   } else if(ornaments && dx<=innerLim && hash(uint32_t(x)*31u+uint32_t(y)*97u)%11==0) {
    const float v=.52f+.48f*(.5f+.5f*WLED_FX_SIN(t*1.8f+x*1.3f+y*2.1f));
@@ -149,8 +149,9 @@ template<class Emit> void render(int w,int h,uint32_t now,uint8_t speed,uint8_t 
  // Widen before multiplying to prevent arithmetic overflow.
  const uint32_t ms=uint32_t((uint64_t(now)*(64+speed))/192);
  const float time=(ms%120000)/1000.f;
- const float grow=style==2?fminf(1.f,.08f+fmodf(time,12.f)/2.5f):1.f;
- const float capAmt=(snowOn && snow)?(.35f+.35f*(snow/255.f)):0.f;
+ const float grow=1.f;
+ const float snowCycle = style==2 ? (.5f + .5f * WLED_FX_SIN(time * 0.26179939f)) : 1.f;
+ const float capAmt=(snowOn && snow)?((.35f+.35f*(snow/255.f)) * snowCycle):0.f;
  const uint32_t glint=ms/350;
  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
   uint32_t c=treePixel(w,h,x,y,ms,style,lights,ornaments);
@@ -203,16 +204,20 @@ template<class Emit> void renderDrift(int w,int h,uint32_t now,uint8_t speed,uin
  uint32_t dtMs=ms-lastMs; lastMs=ms;
  if(dtMs>1000)dtMs=1000; // effect was paused or clock jumped: do not melt everything at once
  const float dt=dtMs/1000.f, maxPile=driftMax(h);
- // Melt: ground thaws slowly (~4 min), branch snow builds up crisply and melts gently (~2 min).
+ const float time=(ms%120000)/1000.f;
+ // Style 2 cycles snow refresh (24s active snowfall, 12s gentle thaw) without ever hiding the tree.
+ const bool thawing = (style == 2) && (fmodf(time, 36.f) >= 24.f);
+ // Melt: ground thaws slowly (~4 min), branch snow gently (~2 min); style 2 thaws briskly during refresh window.
+ const float pileMelt = thawing ? (.24f + .35f) : .01f;
+ const float canopyMelt = thawing ? .14f : .0025f;
  for(int x=0;x<w;x++){
-  pile[x]-=dt*(.01f+pile[x]/240.f); if(pile[x]<0.f)pile[x]=0.f;
-  canopy[x]-=dt*(.0025f+canopy[x]/120.f); if(canopy[x]<0.f)canopy[x]=0.f;
+  pile[x]-=dt*(pileMelt + pile[x]/(thawing ? 10.f : 240.f)); if(pile[x]<0.f)pile[x]=0.f;
+  canopy[x]-=dt*(canopyMelt + canopy[x]/(thawing ? 8.f : 120.f)); if(canopy[x]<0.f)canopy[x]=0.f;
  }
  // Falling flakes: ~50% hitting a tree column settle onto the upper bough instead of passing through.
  int count=0;
- if(snowOn&&snow){ count=4+int(uint32_t(w)*uint32_t(h)*snow/11000); if(count>64)count=64; }
- const float time=(ms%120000)/1000.f;
- const float grow=style==2?fminf(1.f,.08f+fmodf(time,12.f)/2.5f):1.f;
+ if(snowOn&&snow&&!thawing){ count=4+int(uint32_t(w)*uint32_t(h)*snow/11000); if(count>64)count=64; }
+ const float grow=1.f;
  const float gust = HolidaySnow::wind(w, time);
  int16_t fx[64], fy[64];
  for(int i=0;i<count;i++) {
