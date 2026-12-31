@@ -1,5 +1,11 @@
 ## WLED changelog
 
+### build 2612310
+#### 16.0.8 — Build 2612310
+- Added `Kremlin Chimes` («Московские куранты», effect 245) and an automatic **once-a-year New Year Midnight Show** configurable in **Time & Macros** (`/settings/time`):
+  - Triggers automatically once on Dec 31 (`23:59:00` by default, configurable `20–180 s` before midnight) with Moscow Spasskaya Tower dial, ticking second hand, Ruby Kremlin Star, melodic chime shimmer, 12 midnight bell strikes, dazzling 00:00 flash + multi-rocket 2D fireworks, golden champagne vortex, bold incoming year digits (`2→0→2→7` + scrolling `2027` on compact `10×10`/`12×16` matrices, full `2027` on wide matrices), and automatic restore of the previous brightness/preset/playlist.
+  - Added 1-click **Sync browser local time** (`POST /api/ny?op=sync_time`), live local clock + countdown display, Flash-persisted `firedYear` latch (with manual Reset), and live **Fast test (42s)** / **Full test** / **Stop** controls.
+
 ### build 2612204
 #### 16.0.7 — Build 2612204
 - Added new `Father Frost` («Дед Мороз», effect 244) scene across all formats (1D strips, 10×10, 12×16, and wide/multi-window matrices): classic red coat, waving left mitten, tapping icy magic staff with cyan-gold spark bursts, blinking eyes, aurora night sky, snowy hills, and falling snow.

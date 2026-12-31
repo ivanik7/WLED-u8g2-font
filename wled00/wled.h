@@ -7,7 +7,7 @@
  */
 
 // version code in format yymmddb (b = daily build)
-#define VERSION 2612204
+#define VERSION 2612310
 
 //uncomment this if you have a "my_config.h" file you'd like to use
 //#define WLED_USE_MY_CONFIG
@@ -826,6 +826,15 @@ WLED_GLOBAL bool hueStoreAllowed _INIT(false), hueNewKey _INIT(false);
 // countdown
 WLED_GLOBAL unsigned long countdownTime _INIT(1514764800L);
 WLED_GLOBAL bool countdownOverTriggered _INIT(true);
+
+// New Year Kremlin Chimes (once-a-year midnight show)
+WLED_GLOBAL bool     nyChimesEnabled _INIT(true);
+WLED_GLOBAL uint16_t nyLeadSecs      _INIT(60);
+WLED_GLOBAL uint16_t nyFwSecs        _INIT(45);
+WLED_GLOBAL uint16_t nyFinSecs       _INIT(45);
+WLED_GLOBAL bool     nyShowYear      _INIT(true);
+WLED_GLOBAL uint8_t  nyShowBri       _INIT(255);
+WLED_GLOBAL uint16_t nyFiredYear     _INIT(0);
 
 WLED_GLOBAL byte lastTimerMinute  _INIT(0);
 WLED_GLOBAL std::vector<Timer> timers;

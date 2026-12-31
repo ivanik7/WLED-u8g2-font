@@ -222,6 +222,11 @@ void checkTimers();
 void calculateSunriseAndSunset();
 void setTimeFromAPI(uint32_t timein);
 
+//newyear_show.cpp
+void nyShowTick();
+void nyShowRenderSegment();
+void nyShowInitRoutes(AsyncWebServer& server);
+
 const uint8_t TH_SUNRISE = 255;
 const uint8_t TH_SUNSET = 254;
 

@@ -257,6 +257,18 @@ UTC offset:|Смещение от UTC:
 Latitude:|Широта:
 Longitude:|Долгота:
 Get location|Определить местоположение
+Sync browser local time|Подхватить местное время
+New Year Chimes (once a year)|Московские куранты (1 раз в год)
+Enable New Year Chimes:|Включить куранты 1 раз в год:
+Start before midnight (sec):|Старт до 00:00 (сек):
+Fireworks duration (sec):|Длительность салюта (сек):
+Finale & year digits (sec):|Финал и цифры года (сек):
+Show incoming year digits:|Показывать цифры года:
+Show brightness (0 = current):|Яркость шоу (0 = текущая):
+Fast test (42s)|Тест быстро (42 с)
+Full test|Полный тест
+Stop test|Стоп теста
+Reset shown flag|Сбросить отметку года
 Clock|Часы
 Countdown Mode:|Режим обратного отсчёта:
 Macro Presets|Пресеты макросов

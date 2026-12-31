@@ -661,6 +661,8 @@ void initServer()
     handleStaticContent(request, FPSTR(_cpal_htm), 200, FPSTR(CONTENT_TYPE_HTML), PAGE_cpal, PAGE_cpal_length);
   });
 
+  nyShowInitRoutes(server);
+
 #ifdef WLED_ENABLE_WEBSOCKETS
   server.addHandler(&ws);
 #endif

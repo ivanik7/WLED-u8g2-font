@@ -575,6 +575,15 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
     countdownSec = request->arg(F("CS")).toInt();
     setCountdown();
 
+    if (request->hasArg(F("NYL"))) {
+      nyChimesEnabled = request->hasArg(F("NYE"));
+      int v = request->arg(F("NYL")).toInt(); nyLeadSecs = uint16_t(v < 20 ? 20 : (v > 180 ? 180 : v));
+      v = request->arg(F("NYF")).toInt();     nyFwSecs   = uint16_t(v < 10 ? 10 : (v > 180 ? 180 : v));
+      v = request->arg(F("NYN")).toInt();     nyFinSecs  = uint16_t(v < 15 ? 15 : (v > 180 ? 180 : v));
+      nyShowYear = request->hasArg(F("NYY"));
+      v = request->arg(F("NYB")).toInt();     nyShowBri  = uint8_t(v < 0 ? 0 : (v > 255 ? 255 : v));
+    }
+
     macroAlexaOn = request->arg(F("A0")).toInt();
     macroAlexaOff = request->arg(F("A1")).toInt();
     macroCountdown = request->arg(F("MC")).toInt();

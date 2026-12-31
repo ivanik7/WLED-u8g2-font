@@ -184,6 +184,7 @@ void handleTime() {
     updateLocalTime();
     checkTimers();
     checkCountdown();
+    nyShowTick();
   }
 }
 

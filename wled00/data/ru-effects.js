@@ -106,6 +106,7 @@ Midnight Fireworks|Полуночный салют
 Sky Lanterns|Небесные фонарики
 Midnight Chimes|Новогодние куранты
 Father Frost|Дед Мороз
+Kremlin Chimes|Московские куранты
 Loading|Загрузка
 Matripix|Матричные пиксели
 Matrix|Матрица

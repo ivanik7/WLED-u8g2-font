@@ -628,6 +628,13 @@ void getSettingsJS(byte subPage, Print& settingsScript)
     printSetFormValue(settingsScript,PSTR("CM"),countdownMin);
     printSetFormValue(settingsScript,PSTR("CS"),countdownSec);
 
+    printSetFormCheckbox(settingsScript,PSTR("NYE"),nyChimesEnabled);
+    printSetFormValue(settingsScript,PSTR("NYL"),nyLeadSecs);
+    printSetFormValue(settingsScript,PSTR("NYF"),nyFwSecs);
+    printSetFormValue(settingsScript,PSTR("NYN"),nyFinSecs);
+    printSetFormCheckbox(settingsScript,PSTR("NYY"),nyShowYear);
+    printSetFormValue(settingsScript,PSTR("NYB"),nyShowBri);
+
     printSetFormValue(settingsScript,PSTR("A0"),macroAlexaOn);
     printSetFormValue(settingsScript,PSTR("A1"),macroAlexaOff);
     printSetFormValue(settingsScript,PSTR("MC"),macroCountdown);

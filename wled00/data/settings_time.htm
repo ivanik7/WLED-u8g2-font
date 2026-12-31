@@ -30,8 +30,81 @@
 		loadJS(getURL('/settings/s.js?p=5'), false, ()=>{BTa();}, ()=>{
 			updLatLon();
 			Cs();
+			nyPoll();
 		});
 		if (loc) d.Sf.action = getURL('/settings/time');
+	}
+	var nyTimer = null, nyData = null, nyTickAt = 0;
+	function nyIsRu() {
+		try {
+			var s = localStorage.getItem('wled.ui.language');
+			if (s === 'en') return false;
+			if (s === 'ru') return true;
+		} catch (e) {}
+		return (navigator.language || 'ru').toLowerCase().startsWith('ru');
+	}
+	function nyFmt(sec) {
+		if (sec < 0) return '—';
+		var dd = Math.floor(sec / 86400);
+		var rem = sec % 86400;
+		var hh = Math.floor(rem / 3600), mm = Math.floor((rem % 3600) / 60), ss = rem % 60;
+		var p = n => (n < 10 ? '0' : '') + n;
+		return (dd > 0 ? (dd + (nyIsRu() ? 'д ' : 'd ')) : '') + p(hh) + ':' + p(mm) + ':' + p(ss);
+	}
+	function nyRenderStat() {
+		var el = gId('nyStat');
+		if (!el || !nyData) return;
+		var ru = nyIsRu();
+		var elapsed = Math.floor((Date.now() - nyTickAt) / 1000);
+		if (!nyData.timeOk) {
+			el.style.color = '#ff8a80';
+			el.textContent = ru
+				? ('⚠ Часы не синхронизированы (' + nyData.time + ') — нажмите «Подхватить местное время»!')
+				: ('⚠ Clock not synced (' + nyData.time + ') — click "Sync browser local time"!');
+			return;
+		}
+		el.style.color = '#9ef5a2';
+		var left = Math.max(0, nyData.secsToNY - elapsed);
+		var act = nyData.active ? (ru ? ' · 🔔 ИДЁТ ШОУ!' : ' · 🔔 SHOW RUNNING!') : '';
+		var fired = nyData.fired ? (ru ? (' · показано в ' + nyData.fired) : (' · shown in ' + nyData.fired)) : '';
+		el.textContent = (ru ? 'Местное время: ' : 'Local time: ') + nyData.time
+			+ (ru ? (' · До НГ ' + nyData.targetYear + ': ') : (' · To NY ' + nyData.targetYear + ': ')) + nyFmt(left)
+			+ fired + act;
+	}
+	function nyPoll() {
+		fetch(getURL('/api/ny'), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
+			if (!j) return;
+			nyData = j; nyTickAt = Date.now();
+			nyRenderStat();
+			if (!nyTimer) nyTimer = setInterval(nyRenderStat, 1000);
+		}).catch(() => {});
+	}
+	function nyOp(op) {
+		var url = '/api/ny?op=' + encodeURIComponent(op);
+		if (op === 'sync_time') {
+			var unix = Math.floor(Date.now() / 1000);
+			var offset = -(new Date().getTimezoneOffset()) * 60;
+			url += '&unix=' + unix + '&offset=' + offset;
+		}
+		fetch(getURL(url), {method: 'POST'}).then(r => r.json()).then(j => {
+			if (j && j.error) { showToast(j.error, true); return; }
+			if (op === 'sync_time' && j && j.ok) {
+				if (d.Sf.NT) d.Sf.NT.checked = true;
+				if (d.Sf.NS && j.ntpHost) d.Sf.NS.value = j.ntpHost;
+				if (d.Sf.TZ) d.Sf.TZ.value = '0';
+				if (d.Sf.UO && j.offset !== undefined) d.Sf.UO.value = j.offset;
+				var ts = document.getElementsByClassName('times')[0];
+				if (ts && j.time) ts.textContent = j.time;
+				showToast(nyIsRu() ? 'Местное время и NTP синхронизированы!' : 'Local time & NTP synced!');
+			} else if (op === 'test_fast' || op === 'test_full') {
+				showToast(nyIsRu() ? 'Тест курантов запущен на матрице!' : 'Kremlin Chimes test started!');
+			} else if (op === 'stop') {
+				showToast(nyIsRu() ? 'Тест остановлен, режим восстановлен' : 'Test stopped, state restored');
+			} else if (op === 'reset_fired') {
+				showToast(nyIsRu() ? 'Отметка сброшена — сработает снова!' : 'Shown flag reset!');
+			}
+			setTimeout(nyPoll, 250);
+		}).catch(e => showToast(String(e), true));
 	}
 	function populatePresets(fromls) {
 		let json = null;
@@ -402,11 +475,28 @@
 		</select><br>
 		UTC offset: <input name="UO" type="number" min="-65500" max="65500" required> seconds (max. 18 hours)<br>
 		Current local time is <span class="times">unknown</span>.<br>
+		<button type="button" onclick="nyOp('sync_time')">Sync browser local time</button><br>
 		Latitude: <select name="LTR"><option value="N">N</option><option value="S">S</option></select><input name="LT" type="number" class="xl" min="0" max="66.6" step="0.01"><br>
 		Longitude: <select name="LNR"><option value="E">E</option><option value="W">W</option></select><input name="LN" type="number" class="xl" min="0" max="180" step="0.01"><br>
 		<button type="button" id="locbtn" onclick="getLatLon()">Get location</button>
 		<div><i>(opens new tab, only works in browser)</i></div>
 		<div id="sun" class="times"></div>
+	</div>
+	<div class="sec">
+		<h3>New Year Chimes (once a year)</h3>
+		<div id="nyStat" style="margin:6px 0;font-size:13px;font-weight:600">…</div>
+		Enable New Year Chimes: <input type="checkbox" name="NYE"><br>
+		Start before midnight (sec): <input name="NYL" type="number" class="s" min="20" max="180" value="60" required><br>
+		Fireworks duration (sec): <input name="NYF" type="number" class="s" min="10" max="180" value="45" required><br>
+		Finale & year digits (sec): <input name="NYN" type="number" class="s" min="15" max="180" value="45" required><br>
+		Show incoming year digits: <input type="checkbox" name="NYY"><br>
+		Show brightness (0 = current): <input name="NYB" type="number" class="s" min="0" max="255" value="255" required><br>
+		<div style="margin-top:8px">
+			<button type="button" onclick="nyOp('test_fast')">Fast test (42s)</button>
+			<button type="button" onclick="nyOp('test_full')">Full test</button>
+			<button type="button" onclick="nyOp('stop')">Stop test</button>
+			<button type="button" onclick="nyOp('reset_fired')">Reset shown flag</button>
+		</div>
 	</div>
 	<div class="sec">
 		<h3>Clock</h3>

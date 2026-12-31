@@ -696,6 +696,17 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
   CJSON(macroCountdown, cntdwn["macro"]);
   setCountdown();
 
+  JsonObject ny = tm["ny"];
+  if (!ny.isNull()) {
+    CJSON(nyChimesEnabled, ny["en"]);
+    CJSON(nyLeadSecs,      ny["lead"]);
+    CJSON(nyFwSecs,        ny["fw"]);
+    CJSON(nyFinSecs,       ny["fin"]);
+    CJSON(nyShowYear,      ny["yr"]);
+    CJSON(nyShowBri,       ny["bri"]);
+    CJSON(nyFiredYear,     ny["fired"]);
+  }
+
   JsonArray timersArray = tm["ins"];
   if (!timersArray.isNull()) {
     clearTimers();
@@ -1226,6 +1237,15 @@ void serializeConfig(JsonObject root) {
   goal.add(countdownYear); goal.add(countdownMonth); goal.add(countdownDay);
   goal.add(countdownHour); goal.add(countdownMin); goal.add(countdownSec);
   cntdwn["macro"] = macroCountdown;
+
+  JsonObject ny = timers.createNestedObject("ny");
+  ny["en"]    = nyChimesEnabled;
+  ny["lead"]  = nyLeadSecs;
+  ny["fw"]    = nyFwSecs;
+  ny["fin"]   = nyFinSecs;
+  ny["yr"]    = nyShowYear;
+  ny["bri"]   = nyShowBri;
+  ny["fired"] = nyFiredYear;
 
   JsonArray timers_ins = timers.createNestedArray("ins");
   for (size_t i = 0; i < ::timers.size(); i++) {
