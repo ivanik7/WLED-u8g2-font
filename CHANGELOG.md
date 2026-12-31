@@ -1,5 +1,12 @@
 ## WLED changelog
 
+### build 2612311
+#### 16.0.9 — Build 2612311
+- Enhanced `Kremlin Chimes` («Московские куранты», effect 245) finale with a mechanical **odometer drum transition `2026 → 2027`** (auto-computed from local year) followed by a bold golden Cyrillic scrolling banner **«С НОВЫМ ГОДОМ!»**:
+  - Wide matrices (`w ≥ 23`, e.g. `24×8`, `30×13`, `32×16`, `64×32`): all 4 digits appear together (`2026`), unchanged digits stay locked in gold while changing digit(s) (`6 → 7`) roll smoothly upward on the drum with a white-gold snap flash and radial starburst ring, followed by **«С НОВЫМ ГОДОМ!»**.
+  - Compact matrices (`8×8`, `10×10`, `12×16`, `16×16`): giant auto-scaled `2 → 0 → 2 → 6`, smooth drum roll `6 ↑ 7` with starburst flash, golden scrolling `2027`, and full **«С НОВЫМ ГОДОМ!»** banner.
+  - Updated live fast test to 52 s so every act (chimes, 12 strikes, fireworks, vortex, `2026 → 2027` drum roll, and «С НОВЫМ ГОДОМ!») plays end-to-end before auto-restoring the prior playlist.
+
 ### build 2612310
 #### 16.0.8 — Build 2612310
 - Added `Kremlin Chimes` («Московские куранты», effect 245) and an automatic **once-a-year New Year Midnight Show** configurable in **Time & Macros** (`/settings/time`):

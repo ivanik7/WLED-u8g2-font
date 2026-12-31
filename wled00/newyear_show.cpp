@@ -79,11 +79,11 @@ static void nyBeginShow(bool isTest, bool fastTest, uint32_t offsetMs, uint16_t 
   s_ny.baseOffsetMs = offsetMs;
   s_ny.targetYear = targetYr;
   if (fastTest) {
-    // Brisk 42-second live preview on the real matrix covering every act:
-    // 18s chimes (2s clock + 4s shimmer + 12s strikes) + 8s fireworks + 16s golden vortex & 2027!
+    // Brisk 52-second live preview covering EVERY act end-to-end:
+    // 18s chimes (2s clock + 4s shimmer + 12s strikes) + 8s fireworks + 26s (vortex + 2026->2027 drum + "С НОВЫМ ГОДОМ!")
     s_ny.activeLeadSec = 18;
     s_ny.activeFwSec   = 8;
-    s_ny.activeFinSec  = 16;
+    s_ny.activeFinSec  = 26;
   } else {
     s_ny.activeLeadSec = (nyLeadSecs >= 20u && nyLeadSecs <= 180u) ? nyLeadSecs : 60u;
     s_ny.activeFwSec   = (nyFwSecs   >= 10u && nyFwSecs   <= 180u) ? nyFwSecs   : 45u;
@@ -91,6 +91,12 @@ static void nyBeginShow(bool isTest, bool fastTest, uint32_t offsetMs, uint16_t 
   }
 
   unloadPlaylist();
+  if (strip.getActiveSegmentsNum() == 0) {
+    strip.suspend();
+    strip.waitForIt();
+    strip.makeAutoSegments(true);
+    strip.resume();
+  }
   if (nyShowBri > 0) bri = nyShowBri;
   else if (bri == 0) bri = 200;
 
@@ -192,13 +198,13 @@ void nyShowRenderSegment() {
     p.showYear   = nyShowYear;
     p.intensity  = 255;
   } else {
-    // Manual selection from Effects list: looping 48-second showcase (clock -> chimes -> 12 strikes -> fireworks -> 2027)
+    // Manual selection from Effects list: looping 56-second showcase (clock -> 12 strikes -> fireworks -> 2026->2027 drum -> "С НОВЫМ ГОДОМ!")
     const uint32_t rate = 64u + uint32_t(SEGMENT.speed); // 128 => ~1.5x brisk showcase
-    const uint32_t loopMs = 46000u;
+    const uint32_t loopMs = 56000u;
     p.elapsedMs  = uint32_t(((uint64_t(strip.now) * rate) / 192u) % loopMs);
-    p.leadSec    = 22;
-    p.fwSec      = 12;
-    p.finSec     = 12;
+    p.leadSec    = 20;
+    p.fwSec      = 10;
+    p.finSec     = 26;
     p.targetYear = nyComputeTargetYear();
     p.showYear   = nyShowYear;
     p.intensity  = SEGMENT.intensity;

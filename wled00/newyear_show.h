@@ -59,6 +59,38 @@ inline bool digitBit(uint8_t d, int col, int row) {
   return (kDigits5x7[d][row] & uint8_t(1u << (4 - col))) != 0u;
 }
 
+// Compact 5x7 Cyrillic glyph table for final banner "С НОВЫМ ГОДОМ!" (70 bytes total)
+// Indices: 0=' ', 1='С', 2='Н', 3='О', 4='В', 5='Ы', 6='М', 7='Г', 8='Д', 9='!'
+static constexpr uint8_t kGreetGlyphs[10][7] = {
+  {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, // 0: space
+  {0x0E, 0x1B, 0x18, 0x18, 0x18, 0x1B, 0x0E}, // 1: С
+  {0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}, // 2: Н
+  {0x0E, 0x1B, 0x1B, 0x1B, 0x1B, 0x1B, 0x0E}, // 3: О
+  {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}, // 4: В
+  {0x11, 0x11, 0x11, 0x1D, 0x15, 0x15, 0x1D}, // 5: Ы
+  {0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11}, // 6: М
+  {0x1F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10}, // 7: Г
+  {0x0E, 0x0A, 0x0A, 0x0A, 0x0A, 0x1F, 0x11}, // 8: Д
+  {0x08, 0x08, 0x08, 0x08, 0x08, 0x00, 0x08}  // 9: !
+};
+static constexpr uint8_t kGreetSeq[14] = {1, 0, 2, 3, 4, 5, 6, 0, 7, 3, 8, 3, 6, 9};
+static constexpr uint8_t kGreetCol[15] = {0, 6, 9, 15, 21, 27, 33, 39, 42, 48, 54, 60, 66, 72, 75};
+static constexpr int     kGreetWidth   = 75;
+
+inline bool greetingBit(int gx, int gy) {
+  if (gx < 0 || gx >= kGreetWidth || gy < 0 || gy > 6) return false;
+  for (int i = 0; i < 14; ++i) {
+    if (gx < int(kGreetCol[i + 1])) {
+      const int lc = gx - int(kGreetCol[i]);
+      const uint8_t id = kGreetSeq[i];
+      const int maxC = (id == 0u || id == 9u) ? 3 : 5;
+      if (lc >= maxC) return false;
+      return (kGreetGlyphs[id][gy] & uint8_t(1u << (4 - lc))) != 0u;
+    }
+  }
+  return false;
+}
+
 struct Params {
   uint32_t elapsedMs;   // ms since show start (0 = 23:59:00 when leadSec=60)
   uint16_t leadSec;     // countdown duration before 00:00 (default 60s)
@@ -83,6 +115,13 @@ void render(int w, int h, const Params& p, SetPixel set) {
   const uint32_t ems = (p.elapsedMs < totalMs) ? p.elapsedMs : (totalMs - 1u);
 
   const uint16_t yr = (p.targetYear >= 2000u && p.targetYear <= 9999u) ? p.targetYear : 2027u;
+  const uint16_t prevY = (yr > 2000u) ? uint16_t(yr - 1u) : 2026u;
+  const uint8_t dOld[4] = {
+    uint8_t((prevY / 1000u) % 10u),
+    uint8_t((prevY / 100u)  % 10u),
+    uint8_t((prevY / 10u)   % 10u),
+    uint8_t(prevY % 10u)
+  };
   const uint8_t dY[4] = {
     uint8_t((yr / 1000u) % 10u),
     uint8_t((yr / 100u)  % 10u),
@@ -401,10 +440,20 @@ void render(int w, int h, const Params& p, SetPixel set) {
   }
 
   // =========================================================================
-  // ACT 5: GOLDEN CHAMPAGNE VORTEX + BOLD GOLDEN YEAR DIGITS ("2027")
+  // ACT 5: GOLDEN VORTEX -> ODOMETER 2026->2027 DRUM -> "С НОВЫМ ГОДОМ!"
   // =========================================================================
   const uint32_t ft = ems - leadMs - fwMs;
-  const uint32_t vortexMs = p.showYear ? ((finMs * 42u) / 100u) : finMs;
+  const bool wideEnough = (w >= 23); // 4 digits * 5 + 3 gaps = 23 cols fits simultaneously!
+
+  // Sub-act durations adapted cleanly to finMs (works for 45s default, 26s fast test, or custom):
+  uint32_t vortexMs = p.showYear ? ((finMs * 22u) / 100u) : ((finMs * 42u) / 100u);
+  if (vortexMs > 10000u) vortexMs = 10000u;
+  uint32_t drumMs = 0u;
+  if (p.showYear) {
+    drumMs = wideEnough ? 7000u : 9800u;
+    const uint32_t maxDrum = (finMs > vortexMs + 8000u) ? (finMs - vortexMs - 8000u) : ((finMs > vortexMs) ? (finMs - vortexMs) : 0u);
+    if (drumMs > maxDrum) drumMs = maxDrum;
+  }
 
   if (ft < vortexMs) {
     // Act 5a: Swirling golden ribbons, champagne bubbles & festive confetti
@@ -419,7 +468,6 @@ void render(int w, int h, const Params& p, SetPixel set) {
         c = Winter::add(c, Winter::shade(0xffc230, unsigned((s1 * s1) >> 8)));
         c = Winter::add(c, Winter::shade(0xd8204c, unsigned((s2 * s2) >> 9)));
         c = Winter::add(c, Winter::shade(0x18d884, unsigned(((255 - s1) * s2) >> 9)));
-        // Rising golden champagne bubbles
         const int bSeed = Winter::noiseByte(uint32_t(x) * 67u + uint32_t((y + int(ft / 90u)) & 63) * 131u);
         if (bSeed > 236) c = Winter::add(c, 0xfff4c8);
         set(x, y, Winter::shade(c, effLevel));
@@ -428,81 +476,251 @@ void render(int w, int h, const Params& p, SetPixel set) {
     return;
   }
 
-  // Act 5b: BOLD GOLDEN YEAR DIGITS (e.g. "2 → 0 → 2 → 7" + crisp scrolling "2027"!)
-  const uint32_t yt = ft - vortexMs;
-  const int skyT = int(yt / 40u);
-  const bool wideEnough = (w >= 23); // 4 digits * 5 + 3 gaps = 23 cols fits simultaneously!
+  if (p.showYear && ft < vortexMs + drumMs) {
+    // Act 5b: MECHANICAL ODOMETER DRUM ROLL (2026 -> 2027) + GOLDEN SNAP FLASH!
+    const uint32_t yt = ft - vortexMs;
+    const int skyT = int(yt / 40u);
+
+    if (wideEnough) {
+      // Wide matrices (24x8, 30x13, 32x16, 64x32): ALL 4 DIGITS AT ONCE!
+      // 0..1600ms: "2026" holds steady ("6" pulses gently before flip)
+      // 1600..3000ms: "202" stays steady while changing digit(s) ("6"->"7") roll smoothly UP on drum!
+      // 3000ms+: snap white-gold flash + radial spark ring around "7" + radiant shimmering "2027"!
+      const int sx = w / 23;
+      const int sy = (h >= 7) ? (h / 7) : 1;
+      const int sc = (sx < sy ? sx : sy) > 0 ? (sx < sy ? sx : sy) : 1;
+      const int totW = 23 * sc, totH = (h >= 7) ? (7 * sc) : h;
+      const int ox = (w - totW) / 2;
+      const int oy = (h - totH) / 2;
+      const int drumH = (h >= 7) ? (8 * sc) : (h + 1);
+
+      uint32_t rollU = 0u; // 0..256
+      if (yt >= 3000u) rollU = 256u;
+      else if (yt > 1600u) rollU = ((yt - 1600u) * 256u) / 1400u;
+      const uint32_t ease = (rollU * rollU * (768u - 2u * rollU)) >> 16; // smoothstep [0..256]
+      const int shiftPx = int((ease * uint32_t(drumH) + 128u) >> 8);
+      const bool snapped = (yt >= 3000u);
+      const int snapFlash = (yt >= 2750u && yt < 3550u)
+        ? (yt < 3050u ? int(((yt - 2750u) * 256u) / 300u) : int(((3550u - yt) * 256u) / 500u))
+        : 0;
+      const int burstAge = snapped ? int(yt - 3000u) : -1;
+      const int d4cx = (ox + (18 + 2) * sc) * 16 + sc * 8;
+      const int d4cy = oy * 16 + totH * 8;
+
+      for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+          uint32_t c = Winter::add(Winter::starrySky(x, y, skyT, false), 0x061030);
+
+          // Expanding radial golden starburst ring around the new "7" right when it snaps!
+          if (burstAge >= 0 && burstAge < 1300) {
+            const int dx = x * 16 - d4cx, dy = y * 16 - d4cy;
+            const int dist = int(isqrt32(uint32_t(dx * dx + dy * dy)));
+            const int ringR = (burstAge * 160 * sc) / 1300;
+            const int rd = Winter::mag(dist - ringR);
+            if (rd < 26 * sc) {
+              const int fade = ((1300 - burstAge) * 255) / 1300;
+              const int rInt = (Winter::ridge(rd, 12 / sc > 0 ? 12 / sc : 1) * fade) >> 8;
+              c = Winter::add(c, Winter::shade(0xffe068, unsigned(rInt)));
+            }
+          }
+          if (snapped) {
+            const uint8_t sp = Winter::noiseByte(uint32_t(x * 41 + y * 97) + (yt / 120u) * 19u);
+            if (sp > 246u) c = Winter::add(c, 0xffd858);
+          }
+
+          if (x >= ox && x < ox + totW && y >= oy && y < oy + totH) {
+            const int gx = (x - ox) / sc;
+            const int ci = gx / 6;
+            const int lc = gx % 6;
+            if (ci < 4 && lc < 5) {
+              const int ly = y - oy;
+              const bool changed = (dOld[ci] != dY[ci]);
+              bool on = false;
+              bool isNewPix = false;
+              if (!changed) {
+                const int gy = (h >= 7) ? (ly / sc) : ((ly * 7) / totH);
+                on = digitBit(dY[ci], lc, gy);
+                isNewPix = snapped;
+              } else {
+                const int oldLy = ly + shiftPx;
+                const int newLy = ly + shiftPx - drumH;
+                if (oldLy >= 0 && oldLy < totH) {
+                  const int gy = (h >= 7) ? (oldLy / sc) : ((oldLy * 7) / totH);
+                  if (digitBit(dOld[ci], lc, gy)) { on = true; isNewPix = false; }
+                }
+                if (newLy >= 0 && newLy < totH) {
+                  const int gy = (h >= 7) ? (newLy / sc) : ((newLy * 7) / totH);
+                  if (digitBit(dY[ci], lc, gy)) { on = true; isNewPix = true; }
+                }
+              }
+              if (on) {
+                const int shim = Winter::sin8(x * 24 + y * 18 - int(yt / 12u)) + 128;
+                if (!changed) {
+                  c = snapped ? Winter::mix(0xffa818, 0xfff28c, shim) : Winter::mix(0xdcb468, 0xffdc92, shim);
+                } else if (isNewPix) {
+                  c = Winter::mix(0xffaa18, 0xfff698, shim);
+                  if (snapFlash > 0) c = Winter::add(c, Winter::shade(0xffffff, unsigned(snapFlash)));
+                } else {
+                  const int pulse = (yt > 1000u && yt < 1600u) ? (Winter::sin8(int((yt - 1000u) / 3u)) + 128) : 128;
+                  c = Winter::mix(0xb4c2e0, 0xffcc78, pulse);
+                }
+              }
+            }
+          }
+          set(x, y, Winter::shade(c, effLevel));
+        }
+      }
+      return;
+    }
+
+    // Compact matrices (8x8, 10x10, 12x16, 16x16, 20x20):
+    // 0..2100ms: rapid giant "2" -> "0" -> "2" (700ms each, warm gold)
+    // 2100..3100ms: giant "6" in silver-amber (pulses before flip)
+    // 3100..4400ms: GIANT ODOMETER DRUM ROLL "6" UP -> "7" UP FROM BOTTOM!
+    // 4400..6000ms: snap white-gold flash + starburst ring + radiant giant "7"!
+    // 6000..9800ms: crisp golden scrolling "2027"!
+    const int scW = (w >= 6) ? ((w - 1) / 5) : 1;
+    const int scH = (h >= 8) ? ((h - 1) / 7) : 1;
+    const int sc = (scW < scH ? scW : scH) > 0 ? (scW < scH ? scW : scH) : 1;
+    const int gw = 5 * sc, gh = (h >= 7) ? (7 * sc) : h;
+    const int ox = (w - gw) / 2;
+    const int oy = (h - gh) / 2;
+    const int drumH = (h >= 7) ? (8 * sc) : (h + 1);
+
+    uint32_t rollU = 0u;
+    if (yt >= 4400u) rollU = 256u;
+    else if (yt > 3100u) rollU = ((yt - 3100u) * 256u) / 1300u;
+    const uint32_t ease = (rollU * rollU * (768u - 2u * rollU)) >> 16;
+    const int shiftPx = int((ease * uint32_t(drumH) + 128u) >> 8);
+    const int snapFlash = (yt >= 4150u && yt < 4950u)
+      ? (yt < 4450u ? int(((yt - 4150u) * 256u) / 300u) : int(((4950u - yt) * 256u) / 500u))
+      : 0;
+    const int burstAge = (yt >= 4400u && yt < 6000u) ? int(yt - 4400u) : -1;
+
+    for (int y = 0; y < h; ++y) {
+      for (int x = 0; x < w; ++x) {
+        uint32_t c = Winter::add(Winter::starrySky(x, y, skyT, false), 0x061030);
+
+        if (yt < 2100u) {
+          // Rapid giant "2" -> "0" -> "2"
+          const uint8_t di = uint8_t(yt / 700u);
+          const uint32_t dAge = yt % 700u;
+          if (dAge < 600u && x >= ox && x < ox + gw && y >= oy && y < oy + gh) {
+            const int gx = (x - ox) / sc;
+            const int gy = (h >= 7) ? ((y - oy) / sc) : (((y - oy) * 7) / gh);
+            if (digitBit(dOld[di], gx, gy)) {
+              const int shim = Winter::sin8(x * 24 + y * 18 - int(yt / 12u)) + 128;
+              c = Winter::mix(0xdcb468, 0xffe296, shim);
+              if (dAge < 160u) c = Winter::add(c, Winter::shade(0xffffff, unsigned(200u - (dAge * 200u) / 160u)));
+            }
+          }
+        } else if (yt < 6000u) {
+          // Giant "6" -> smooth drum roll UP -> blazing "7" + starburst halo!
+          if (burstAge >= 0 && burstAge < 1200) {
+            const int dx = x * 16 - (w - 1) * 8, dy = y * 16 - (h - 1) * 8;
+            const int dist = int(isqrt32(uint32_t(dx * dx + dy * dy)));
+            const int ringR = (burstAge * maxR) / 1200;
+            const int rd = Winter::mag(dist - ringR);
+            if (rd < 24) {
+              const int fade = ((1200 - burstAge) * 255) / 1200;
+              c = Winter::add(c, Winter::shade(0xffe068, unsigned((Winter::ridge(rd, 12) * fade) >> 8)));
+            }
+          }
+          if (x >= ox && x < ox + gw && y >= oy && y < oy + gh) {
+            const int gx = (x - ox) / sc;
+            const int ly = y - oy;
+            bool on = false, isNewPix = false;
+            const int oldLy = ly + shiftPx;
+            const int newLy = ly + shiftPx - drumH;
+            if (oldLy >= 0 && oldLy < gh) {
+              const int gy = (h >= 7) ? (oldLy / sc) : ((oldLy * 7) / gh);
+              if (digitBit(dOld[3], gx, gy)) { on = true; isNewPix = false; }
+            }
+            if (newLy >= 0 && newLy < gh) {
+              const int gy = (h >= 7) ? (newLy / sc) : ((newLy * 7) / gh);
+              if (digitBit(dY[3], gx, gy)) { on = true; isNewPix = true; }
+            }
+            if (on) {
+              const int shim = Winter::sin8(x * 24 + y * 18 - int(yt / 12u)) + 128;
+              if (isNewPix) {
+                c = Winter::mix(0xffa818, 0xfff494, shim);
+                if (snapFlash > 0) c = Winter::add(c, Winter::shade(0xffffff, unsigned(snapFlash)));
+              } else {
+                const int pulse = (yt > 2500u && yt < 3100u) ? (Winter::sin8(int((yt - 2500u) / 3u)) + 128) : 128;
+                c = Winter::mix(0xb4c2e0, 0xffcc78, pulse);
+              }
+            }
+          }
+        } else {
+          // Crisp golden scrolling "2027" right-to-left!
+          const uint32_t st = yt - 6000u;
+          const int sSc = (h >= 18 && w >= 14) ? 2 : 1;
+          const int totW = 24 * sSc;
+          const int totH = (h >= 7) ? (7 * sSc) : h;
+          const int bannerW = totW + w;
+          const int shift = int((st / uint32_t(108 / sSc)) % uint32_t(bannerW)) - w;
+          const int soy = (h - totH) / 2;
+          const int gx = (x + shift) / sSc;
+          const int gy = (h >= 7) ? ((y - soy) / sSc) : ((y * 7) / h);
+          bool on = false;
+          if ((x + shift) >= 0 && y >= soy && y < soy + totH && gx >= 0 && gx < 23 && gy >= 0 && gy < 7) {
+            const int ci = gx / 6;
+            const int lc = gx % 6;
+            if (ci < 4 && lc < 5) on = digitBit(dY[ci], lc, gy);
+          }
+          if (on) {
+            const int shim = Winter::sin8(x * 24 + y * 18 - int(yt / 12u)) + 128;
+            c = Winter::mix(0xffa818, 0xfff088, shim);
+          } else if (tall && y < 3) {
+            const int sdx = Winter::mag(x * 16 - cx), sdy = Winter::mag(y * 16 - 16);
+            const int stD = (sdx < sdy ? sdx : sdy) * 2 + (sdx > sdy ? sdx : sdy);
+            if (stD < 22) c = Winter::add(c, Winter::shade(0xffd848, unsigned(Winter::ridge(stD, 12))));
+          }
+        }
+        set(x, y, Winter::shade(c, effLevel));
+      }
+    }
+    return;
+  }
+
+  // =========================================================================
+  // ACT 5c: FESTIVE SCROLLING BANNER "С НОВЫМ ГОДОМ!" (auto-scaled 8x8..64x32)
+  // =========================================================================
+  const uint32_t gt = ft - vortexMs - drumMs;
+  const int skyT = int(gt / 40u);
+  // Scale 2x on large wide matrices (e.g. 32x16, 64x32), 1x on 10x10 / 12x16 / 30x13 so 2-5 letters show at once!
+  const int gSc = (w >= 24 && h >= 14) ? ((h >= 24 && w >= 48) ? 3 : 2) : 1;
+  const int totH = (h >= 7) ? (7 * gSc) : h;
+  const int goy = (h - totH) / 2;
+  const int bannerPx = (kGreetWidth + 6) * gSc + w;
+  const int stepMs = (104 / gSc) > 16 ? (104 / gSc) : 16;
+  const int shift = int((gt / uint32_t(stepMs)) % uint32_t(bannerPx)) - w;
 
   for (int y = 0; y < h; ++y) {
     for (int x = 0; x < w; ++x) {
-      uint32_t c = Winter::starrySky(x, y, skyT, false);
-      // Warm deep royal blue midnight glow
-      c = Winter::add(c, 0x061030);
-      bool on = false;
-      int popBoost = 0;
-
-      if (wideEnough) {
-        // Wide matrix (24x16, 30x13, 32x8, 64x32): full "2027" auto-scaled & centered!
-        const int sx = w / 23;
-        const int sy = (h >= 7) ? (h / 7) : 1;
-        const int sc = (sx < sy ? sx : sy) > 0 ? (sx < sy ? sx : sy) : 1;
-        const int totW = 23 * sc, totH = (h >= 7) ? (7 * sc) : h;
-        const int ox = (w - totW) / 2;
-        const int oy = (h - totH) / 2;
-        const int gx = (x - ox) / sc;
-        const int gy = (h >= 7) ? ((y - oy) / sc) : ((y * 7) / h);
-        if (x >= ox && y >= oy && gx >= 0 && gx < 23 && gy >= 0 && gy < 7) {
-          const int ci = gx / 6;
-          const int lc = gx % 6;
-          if (ci < 4 && lc < 5) on = digitBit(dY[ci], lc, gy);
-        }
-      } else if (yt < 6400u) {
-        // Phase 1 (6.4s) on compact matrices (8x8, 10x10, 12x16, 16x16, 20x20):
-        // GIANT auto-scaled single digits "2" -> "0" -> "2" -> "7" (1.6s each!)
-        const uint8_t di = uint8_t((yt / 1600u) & 3u);
-        const uint32_t dAge = yt % 1600u;
-        const bool vis = (dAge < 1420u);
-        popBoost = (dAge < 260u) ? int(256u - (dAge * 256u) / 260u) : 0;
-        const int scW = (w >= 6) ? ((w - 1) / 5) : 1;
-        const int scH = (h >= 8) ? ((h - 1) / 7) : 1;
-        const int sc = (scW < scH ? scW : scH) > 0 ? (scW < scH ? scW : scH) : 1;
-        const int gw = 5 * sc, gh = (h >= 7) ? (7 * sc) : h;
-        const int ox = (w - gw) / 2;
-        const int oy = (h - gh) / 2;
-        if (vis && x >= ox && x < ox + gw && y >= oy && y < oy + gh) {
-          const int gx = (x - ox) / sc;
-          const int gy = (h >= 7) ? ((y - oy) / sc) : (((y - oy) * 7) / gh);
-          on = digitBit(dY[di], gx, gy);
-        }
-      } else {
-        // Phase 2 on compact matrices: crisp auto-scaled scrolling "2027" right-to-left!
-        const uint32_t st = yt - 6400u;
-        const int sc = (h >= 18 && w >= 14) ? 2 : 1;
-        const int totW = 24 * sc;
-        const int totH = (h >= 7) ? (7 * sc) : h;
-        const int bannerW = totW + w;
-        const int shift = int((st / uint32_t(135 / sc)) % uint32_t(bannerW)) - w;
-        const int oy = (h - totH) / 2;
-        const int gx = (x + shift) / sc;
-        const int gy = (h >= 7) ? ((y - oy) / sc) : ((y * 7) / h);
-        if ((x + shift) >= 0 && y >= oy && y < oy + totH && gx >= 0 && gx < 23 && gy >= 0 && gy < 7) {
-          const int ci = gx / 6;
-          const int lc = gx % 6;
-          if (ci < 4 && lc < 5) on = digitBit(dY[ci], lc, gy);
-        }
+      uint32_t c = Winter::add(Winter::starrySky(x, y, skyT, false), 0x071232);
+      // Festive ruby/gold/emerald holiday sparkles in the sky around the banner
+      const uint8_t sp = Winter::noiseByte(uint32_t(x * 53 + y * 101) + (gt / 130u) * 29u);
+      if (sp > 246u) {
+        const uint32_t spCol = (sp & 3u) == 0u ? 0xff4058 : ((sp & 3u) == 1u ? 0x38f098 : 0xffe068);
+        c = Winter::add(c, spCol);
       }
 
+      bool on = false;
+      if ((x + shift) >= 0 && y >= goy && y < goy + totH) {
+        const int gx = (x + shift) / gSc;
+        const int gy = (h >= 7) ? ((y - goy) / gSc) : (((y - goy) * 7) / totH);
+        on = greetingBit(gx, gy);
+      }
       if (on) {
-        // Shimmering warm gold gradient across the digits
-        const int shim = Winter::sin8(x * 24 + y * 18 - int(yt / 12u)) + 128;
-        const uint32_t goldCol = Winter::mix(0xffa818, 0xfff088, shim);
-        c = goldCol;
-        if (popBoost > 0) c = Winter::add(c, Winter::shade(0xffffff, unsigned(popBoost)));
-      } else if (tall && yt >= 6400u && y < 3) {
-        // Golden star crowning the scrolling year on 12x16
+        // Warm rich golden-champagne shimmer across "С НОВЫМ ГОДОМ!"
+        const int shim = Winter::sin8(x * 22 + y * 18 - int(gt / 11u)) + 128;
+        c = Winter::mix(0xffa014, 0xfff496, shim);
+      } else if (tall && y < 3) {
+        // Golden Kremlin star crowning the greeting on portrait matrices (12x16)
         const int sdx = Winter::mag(x * 16 - cx), sdy = Winter::mag(y * 16 - 16);
-        const int sc = (sdx < sdy ? sdx : sdy) * 2 + (sdx > sdy ? sdx : sdy);
-        if (sc < 22) c = Winter::add(c, Winter::shade(0xffd848, unsigned(Winter::ridge(sc, 12))));
+        const int stD = (sdx < sdy ? sdx : sdy) * 2 + (sdx > sdy ? sdx : sdy);
+        if (stD < 22) c = Winter::add(c, Winter::shade(0xffd848, unsigned(Winter::ridge(stD, 12))));
       }
       set(x, y, Winter::shade(c, effLevel));
     }

@@ -265,7 +265,7 @@ Fireworks duration (sec):|Длительность салюта (сек):
 Finale & year digits (sec):|Финал и цифры года (сек):
 Show incoming year digits:|Показывать цифры года:
 Show brightness (0 = current):|Яркость шоу (0 = текущая):
-Fast test (42s)|Тест быстро (42 с)
+Fast test (52s)|Тест быстро (52 с)
 Full test|Полный тест
 Stop test|Стоп теста
 Reset shown flag|Сбросить отметку года
